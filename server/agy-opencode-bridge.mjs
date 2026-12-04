@@ -7,7 +7,7 @@
  * Transport: MCP stdio = one JSON-RPC 2.0 message per line.
  */
 
-import { spawn, execFileSync } from 'node:child_process';
+import { spawn, execFile, execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import net from 'node:net';
 import {
@@ -18,7 +18,7 @@ import { dirname, basename, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { homedir, tmpdir } from 'node:os';
 
-const VERSION = '0.8.3';
+const VERSION = '0.8.4';
 const GITHUB_REPO = 'ghost7128/antigravity-opencode-worker';
 const SCRIPT_PATH = fileURLToPath(import.meta.url);
 const PANEL_URI = 'ui://opencode-worker/panel.html';
@@ -622,30 +622,37 @@ function waitFor(job, timeoutMs) {
 function listAvailableModels(forceRefresh = false) {
   const now = Date.now();
   if (!forceRefresh && cachedModels.list.length > 0 && now - cachedModels.at < 300_000) {
-    return cachedModels.list;
+    return Promise.resolve(cachedModels.list);
   }
   const found = new Set();
   if (activeModel) found.add(activeModel);
   if (process.env.AGY_BRIDGE_MODEL) found.add(process.env.AGY_BRIDGE_MODEL);
+  let spec;
   try {
-    const spec = buildSpawnSpec(['models'], DEFAULT_CWD);
-    const out = execFileSync(spec.cmd, spec.args, {
+    spec = buildSpawnSpec(['models'], DEFAULT_CWD);
+  } catch {
+    return Promise.resolve([...found]);
+  }
+  return new Promise((resolveList) => {
+    execFile(spec.cmd, spec.args, {
       ...(spec.spawnCwd ? { cwd: spec.spawnCwd } : {}),
       encoding: 'utf8',
-      timeout: 10_000,
+      timeout: 12_000,
       windowsHide: true,
-      stdio: ['ignore', 'pipe', 'ignore'],
-    });
-    for (const raw of out.split(/\r?\n/)) {
-      const line = raw.trim();
-      if (/^[a-zA-Z0-9._-]+\/[a-zA-Z0-9._:#-]+$/.test(line)) {
-        found.add(line);
+    }, (_err, stdout) => {
+      if (stdout) {
+        for (const raw of stdout.split(/\r?\n/)) {
+          const line = raw.trim();
+          if (/^[a-zA-Z0-9._-]+\/[a-zA-Z0-9._:#-]+$/.test(line)) {
+            found.add(line);
+          }
+        }
       }
-    }
-  } catch { /* ignore */ }
-  const list = [...found].sort((a, b) => a.localeCompare(b));
-  cachedModels = { at: now, list };
-  return list;
+      const list = [...found].sort((a, b) => a.localeCompare(b));
+      cachedModels = { at: Date.now(), list };
+      resolveList(list);
+    });
+  });
 }
 
   // ---------------------------------------------------------------- tools
@@ -903,7 +910,7 @@ async function callTool(name, args = {}) {
       return { ok: true, removed };
     }
     case 'list_models': {
-      const models = listAvailableModels(!!args.refresh);
+      const models = await listAvailableModels(!!args.refresh);
       return { ok: true, active_model: activeModel, models };
     }
     case 'set_model': {
