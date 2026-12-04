@@ -12,13 +12,13 @@ import { randomUUID } from 'node:crypto';
 import net from 'node:net';
 import {
   existsSync, mkdirSync, appendFileSync, readdirSync,
-  readFileSync, writeFileSync, renameSync, watch,
+  readFileSync, writeFileSync, renameSync, watch, statSync,
 } from 'node:fs';
-import { dirname, basename, join } from 'node:path';
+import { dirname, basename, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { homedir, tmpdir } from 'node:os';
 
-const VERSION = '0.5.0';
+const VERSION = '0.6.0';
 const SCRIPT_PATH = fileURLToPath(import.meta.url);
 const PANEL_URI = 'ui://opencode-worker/panel.html';
 const PANEL_HTML_PATH = join(dirname(SCRIPT_PATH), 'panel.html');
@@ -72,7 +72,7 @@ const RUNTIME = (
   (DOCKER_CONTAINER ? 'docker' : (WSL_DISTRO ? 'wsl' : 'local'))
 ).toLowerCase();
 
-function parsePathMap(raw) {
+export function parsePathMap(raw) {
   if (!raw || !raw.trim()) return null;
   const s = raw.trim();
   const eq = s.indexOf('=');
@@ -85,40 +85,47 @@ function parsePathMap(raw) {
 
 const PATH_MAP = parsePathMap(PATH_MAP_RAW);
 
-function winToWslPath(p) {
+export function winToWslPath(p) {
   const m = String(p || '').match(/^([a-zA-Z]):[\\/](.*)$/);
   if (!m) return String(p || '').replace(/\\/g, '/');
   return `/mnt/${m[1].toLowerCase()}/${m[2].replace(/\\/g, '/')}`;
 }
 
-function mapHostToRemotePath(hostPath) {
+export function mapHostToRemotePath(hostPath, opts = {}) {
+  const pathMap = opts.pathMap !== undefined ? opts.pathMap : PATH_MAP;
+  const runtime = opts.runtime || RUNTIME;
   const norm = String(hostPath || '').replace(/\\/g, '/').replace(/\/+$/, '');
-  if (PATH_MAP) {
-    const h = PATH_MAP.host.replace(/\\/g, '/').replace(/\/+$/, '');
-    const r = PATH_MAP.remote.replace(/\\/g, '/').replace(/\/+$/, '');
+  if (pathMap) {
+    const h = pathMap.host.replace(/\\/g, '/').replace(/\/+$/, '');
+    const r = pathMap.remote.replace(/\\/g, '/').replace(/\/+$/, '');
     if (norm.toLowerCase() === h.toLowerCase()) return r;
     if (norm.toLowerCase().startsWith(h.toLowerCase() + '/')) {
       return r + norm.slice(h.length);
     }
   }
-  if (RUNTIME === 'wsl') return winToWslPath(hostPath);
+  if (runtime === 'wsl') return winToWslPath(hostPath);
   return norm;
 }
 
-function buildSpawnSpec(opencodeArgs, cwd) {
-  const remoteCli = process.env.OPENCODE_CLI || (RUNTIME === 'local' ? pickCli() : 'opencode');
-  if (RUNTIME === 'docker') {
-    if (!DOCKER_CONTAINER) throw new Error('AGY_DOCKER_CONTAINER is required when AGY_RUNTIME=docker');
-    const remoteCwd = mapHostToRemotePath(cwd);
+export function buildSpawnSpec(opencodeArgs, cwd, opts = {}) {
+  const runtime = (opts.runtime || RUNTIME).toLowerCase();
+  const dockerContainer = opts.dockerContainer !== undefined ? opts.dockerContainer : DOCKER_CONTAINER;
+  const dockerBin = opts.dockerBin || DOCKER_BIN;
+  const wslDistro = opts.wslDistro !== undefined ? opts.wslDistro : WSL_DISTRO;
+  const pathMap = opts.pathMap !== undefined ? opts.pathMap : PATH_MAP;
+  const remoteCli = opts.cli || process.env.OPENCODE_CLI || (runtime === 'local' ? pickCli() : 'opencode');
+  if (runtime === 'docker') {
+    if (!dockerContainer) throw new Error('AGY_DOCKER_CONTAINER is required when AGY_RUNTIME=docker');
+    const remoteCwd = mapHostToRemotePath(cwd, { pathMap, runtime });
     const args = ['exec'];
     if (remoteCwd) args.push('-w', remoteCwd);
-    args.push(DOCKER_CONTAINER, remoteCli, ...opencodeArgs);
-    return { cmd: DOCKER_BIN, args, spawnCwd: undefined, remoteCwd };
+    args.push(dockerContainer, remoteCli, ...opencodeArgs);
+    return { cmd: dockerBin, args, spawnCwd: undefined, remoteCwd };
   }
-  if (RUNTIME === 'wsl') {
-    const remoteCwd = mapHostToRemotePath(cwd);
+  if (runtime === 'wsl') {
+    const remoteCwd = mapHostToRemotePath(cwd, { pathMap, runtime });
     const args = [];
-    if (WSL_DISTRO) args.push('-d', WSL_DISTRO);
+    if (wslDistro) args.push('-d', wslDistro);
     if (remoteCwd) args.push('--cd', remoteCwd);
     args.push('--', remoteCli, ...opencodeArgs);
     return { cmd: 'wsl.exe', args, spawnCwd: undefined, remoteCwd };
@@ -221,6 +228,61 @@ function ensureLogDir() {
 
 /** @type {Map<string, any>} */
 const jobs = new Map();
+
+function loadHistoryJobs(limit = 30) {
+  try {
+    if (!existsSync(LOG_DIR)) return;
+    const files = readdirSync(LOG_DIR)
+      .filter((f) => f.endsWith('.done.json'))
+      .map((f) => {
+        const full = join(LOG_DIR, f);
+        try { return { full, mtimeMs: statSync(full).mtimeMs }; } catch { return null; }
+      })
+      .filter(Boolean)
+      .sort((a, b) => b.mtimeMs - a.mtimeMs)
+      .slice(0, limit);
+
+    for (const { full, mtimeMs } of files) {
+      try {
+        const data = JSON.parse(readFileSync(full, 'utf8'));
+        if (!data?.job_id || jobs.has(data.job_id)) continue;
+        const durationMs = typeof data.duration_ms === 'number' ? data.duration_ms : 0;
+        const finishedAt = mtimeMs;
+        const startedAt = Math.max(0, finishedAt - durationMs);
+        jobs.set(data.job_id, {
+          id: data.job_id,
+          state: data.state || 'done',
+          restored: true,
+          startedAt,
+          lastEventAt: finishedAt,
+          finishedAt,
+          spec: {
+            prompt: '',
+            cwd: data.cwd || DEFAULT_CWD,
+            model: data.model && data.model !== 'opencode-default' ? data.model : undefined,
+            title: data.title,
+            worktree: data.worktree,
+            workerProxy: data.worker_proxy || 'direct',
+          },
+          sessionId: data.session_id || null,
+          text: data.output || '',
+          parts: [],
+          filesModified: new Set(Array.isArray(data.files_modified) ? data.files_modified : []),
+          steps: data.steps || 0,
+          toolCalls: data.tool_calls || 0,
+          cost: data.cost_usd || 0,
+          tokens: data.tokens || { input: 0, output: 0, reasoning: 0 },
+          exitCode: data.exit_code ?? null,
+          error: data.error || null,
+          gitSummary: data.git_summary || null,
+          child: null,
+          logFile: data.log_file || null,
+          doneFile: data.done_file || full,
+        });
+      } catch { /* ignore malformed history file */ }
+    }
+  } catch { /* ignore */ }
+}
 
 function newJob(spec) {
   const id = 'job_' + randomUUID().slice(0, 8);
@@ -564,6 +626,26 @@ const TOOLS = [
     }
   },
   {
+    name: 'task_steer',
+    description:
+      'Steer a running or finished OpenCode job by cancelling it (if still running) and immediately resuming its session_id with a new instruction.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        job_id: { type: 'string', description: 'Job id to steer.' },
+        instruction: { type: 'string', description: 'Correction or follow-up instruction for the worker.' },
+        mode: { type: 'string', enum: ['background', 'sync'], description: 'Defaults to background.' },
+      },
+      required: ['job_id', 'instruction'],
+    },
+  },
+  {
+    name: 'clear_history',
+    description: 'Internal app-only tool to clear finished/restored jobs from the in-memory panel list.',
+    inputSchema: { type: 'object', properties: {} },
+    _meta: { ui: { visibility: ['app'] } },
+  },
+  {
     name: 'list_jobs',
     description: 'List delegated jobs from this bridge session with their state.',
     inputSchema: { type: 'object', properties: {} }
@@ -675,6 +757,41 @@ async function callTool(name, args = {}) {
       if (!job) throw new Error(`unknown job: ${args.job_id}`);
       const killed = killJob(job);
       return { ok: true, cancelled: killed, job_id: job.id, state: job.state };
+    }
+    case 'task_steer': {
+      const prev = jobs.get(args.job_id);
+      if (!prev) throw new Error(`unknown job: ${args.job_id}`);
+      const instruction = String(args.instruction || '').trim();
+      if (!instruction) throw new Error('instruction is required');
+      if (prev.state === 'running') killJob(prev);
+      const { env, used } = await workerEnv();
+      const next = startJob({
+        prompt: instruction,
+        cwd: prev.spec.cwd || DEFAULT_CWD,
+        agent: prev.spec.agent || process.env.AGY_BRIDGE_AGENT || undefined,
+        model: prev.spec.model || process.env.AGY_BRIDGE_MODEL || undefined,
+        sessionId: prev.sessionId || prev.spec.sessionId || undefined,
+        worktree: prev.spec.worktree,
+        title: prev.spec.title ? `${prev.spec.title} (steered)` : `steered ${prev.id}`,
+        auto: true,
+        env,
+        workerProxy: used,
+      });
+      if ((args.mode || 'background') === 'background') {
+        return { ok: true, steered_from: prev.id, ...summarize(next, { maxChars: 2000 }) };
+      }
+      await waitFor(next, SYNC_TIMEOUT_MS);
+      return { ok: next.state === 'done', steered_from: prev.id, ...summarize(next) };
+    }
+    case 'clear_history': {
+      let removed = 0;
+      for (const [id, j] of jobs.entries()) {
+        if (j.state !== 'running') {
+          jobs.delete(id);
+          removed++;
+        }
+      }
+      return { ok: true, removed };
     }
     case 'list_jobs': {
       return {
@@ -904,9 +1021,12 @@ function runWaitCli(argv) {
 
 // ---------------------------------------------------------------- entrypoint
 
-if (process.argv[2] === 'wait') {
+const isMain = process.argv[1] && resolve(process.argv[1]) === resolve(SCRIPT_PATH);
+
+if (isMain && process.argv[2] === 'wait') {
   runWaitCli(process.argv.slice(3));
-} else {
+} else if (isMain) {
+  loadHistoryJobs();
   let stdinBuf = '';
   process.stdin.setEncoding('utf8');
   process.stdin.on('data', (chunk) => {

@@ -6,8 +6,8 @@ A zero-dependency [Antigravity](https://antigravity.dev) plugin that lets Antigr
 
 ## Features
 
-- **Zero runtime dependencies**: Pure Node.js (`>= 18`) MCP stdio server (`server/agy-opencode-bridge.mjs`, `v0.5.0`) + self-contained single-file MCP App (`server/panel.html`).
-- **Live side-pane dashboard (`OpenCode Warband`)**: Monitor running/completed workers, `recent_actions`, `git_summary`, and output tails in real time; click modified files to open them in a side pane, cancel runaway jobs, or send results back to chat.
+- **Zero runtime dependencies**: Pure Node.js (`>= 18`) MCP stdio server (`server/agy-opencode-bridge.mjs`, `v0.6.0`) + self-contained single-file MCP App (`server/panel.html`).
+- **Live side-pane dashboard (`OpenCode Warband`)**: Monitor running/completed workers, `recent_actions`, `git_summary`, and output tails in real time; auto-restores recent `.done.json` history across restarts; click modified files to open them, cancel or **Steer** (`task_steer`) jobs inline, or send results back to chat.
 - **Sync & zero-polling background modes**: Run short tasks synchronously or long tasks in `mode=background` with reactive wakeup via `wait_cmd` (supports batch waiting on multiple `job_id`s at once).
 - **Automatic `git_summary` & worktree isolation**: Captures `branch`, `clean`, `git status --short`, and `git diff --stat` on completion; supports `worktree: true` for parallel workers and `session_id` for context continuity.
 - **Multi-topology runtime (`AGY_RUNTIME`)**: Supports `local`, `docker` (`docker exec` + `AGY_PATH_MAP`), `wsl` (Windows AGY + WSL OpenCode), and `AGY_OPENCODE_ATTACH` (container-to-container over a shared network).
@@ -86,9 +86,8 @@ opencode-warband/
 ## Known Limitations
 
 - **No peer-to-peer worker chat**: Unlike `/swarm`, OpenCode workers do not message each other directly; all coordination goes through Antigravity.
-- **No mid-flight steering**: You cannot inject a new prompt into a running worker mid-step — cancel it (`task_cancel` or the panel's **Cancel** button) and resume with its `session_id`.
-- **In-memory job list**: The Warband panel tracks jobs from the current MCP bridge process; restarting the MCP server clears the panel list (raw `.jsonl` / `.done.json` logs remain in `AGY_BRIDGE_LOG_DIR`).
-- **Docker / WSL / `--attach` testing**: `local` mode is end-to-end tested via `selftest.mjs`; `docker`, `wsl`, and `--attach` modes depend on your local container/WSL permissions and path mappings.
+- **Steering restarts the CLI turn**: `task_steer` cancels the running `opencode run` process and immediately resumes its `session_id` with your new instruction (OpenCode CLI does not accept mid-turn stdin injection).
+- **Cross-environment live testing**: Path mapping and command builders for `docker` and `wsl` are covered by unit tests (`node server/test-runtimes.mjs`), while live end-to-end execution depends on your host's Docker/WSL permissions and mounts.
 
 ---
 
@@ -128,9 +127,8 @@ opencode-warband/
 ### 已知局限
 
 - **不支持 Worker 之间互聊**：与 `/swarm` 不同，OpenCode worker 之间没有共享群聊，所有协调都由 Antigravity 统一完成。
-- **暂不支持中途插话纠偏**：运行中只能点击面板 **Cancel**（或 `task_cancel`）中止，再用原 `session_id` 重新派发续聊。
-- **面板列表仅驻留内存**：重启 MCP 服务后看板会清空（历史 `.jsonl` 与 `.done.json` 日志仍保留在 `AGY_BRIDGE_LOG_DIR`）。
-- **跨环境模式依赖宿主机配置**：`local` 模式已通过 `selftest.mjs` 端到端验证；`docker` / `wsl` / `--attach` 模式需确保容器权限与 `AGY_PATH_MAP` 路径映射正确。
+- **纠偏通过重启回合实现**：`task_steer` 会自动中止当前 `opencode run` 并复用原 `session_id` 带着新指令续跑（OpenCode CLI 本身不支持回合中途从 stdin 注入文本）。
+- **跨环境实机依赖**：`docker` / `wsl` 的路径映射与命令拼接已覆盖单元测试（`node server/test-runtimes.mjs`），实机运行仍需确保宿主机容器权限与 `AGY_PATH_MAP` 挂载一致。
 
 ## License
 
