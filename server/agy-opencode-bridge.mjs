@@ -18,7 +18,8 @@ import { dirname, basename, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { homedir, tmpdir } from 'node:os';
 
-const VERSION = '0.7.0';
+const VERSION = '0.8.0';
+const GITHUB_REPO = 'ghost7128/antigravity-opencode-worker';
 const SCRIPT_PATH = fileURLToPath(import.meta.url);
 const PANEL_URI = 'ui://opencode-worker/panel.html';
 const PANEL_HTML_PATH = join(dirname(SCRIPT_PATH), 'panel.html');
@@ -57,6 +58,49 @@ const SYNC_TIMEOUT_MS = Number(process.env.AGY_BRIDGE_TIMEOUT_MS || 900_000);
 const MAX_RETURN_CHARS = Number(process.env.AGY_BRIDGE_MAX_CHARS || 16_000);
 let activeModel = process.env.AGY_BRIDGE_MODEL || '';
 let cachedModels = { at: 0, list: [] };
+let cachedUpdate = { at: 0, data: null };
+
+function isNewerSemver(latest, current) {
+  const parse = (v) => String(v || '').replace(/^v/i, '').split('.').map((n) => parseInt(n, 10) || 0);
+  const a = parse(latest);
+  const b = parse(current);
+  for (let i = 0; i < 3; i++) {
+    if ((a[i] || 0) > (b[i] || 0)) return true;
+    if ((a[i] || 0) < (b[i] || 0)) return false;
+  }
+  return false;
+}
+
+async function checkLatestRelease(force = false) {
+  const now = Date.now();
+  if (!force && cachedUpdate.data && now - cachedUpdate.at < 6 * 3600_000) {
+    return cachedUpdate.data;
+  }
+  const fallback = { ok: true, current: VERSION, latest: VERSION, has_update: false, url: `https://github.com/${GITHUB_REPO}/releases` };
+  try {
+    const ac = new AbortController();
+    const timer = setTimeout(() => ac.abort(), 4000);
+    const res = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/releases/latest`, {
+      headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'agy-opencode-bridge' },
+      signal: ac.signal,
+    });
+    clearTimeout(timer);
+    if (!res.ok) return fallback;
+    const json = await res.json();
+    const latest = String(json.tag_name || '').replace(/^v/i, '') || VERSION;
+    const data = {
+      ok: true,
+      current: VERSION,
+      latest,
+      has_update: isNewerSemver(latest, VERSION),
+      url: json.html_url || fallback.url,
+    };
+    cachedUpdate = { at: now, data };
+    return data;
+  } catch {
+    return fallback;
+  }
+}
 
 /**
  * Execution runtime for OpenCode workers:
@@ -700,6 +744,17 @@ const TOOLS = [
     _meta: { ui: { visibility: ['app'] } },
   },
   {
+    name: 'check_update',
+    description: 'Internal app-only tool that checks GitHub Releases for a newer plugin version (cached 6h, silent on offline).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        force: { type: 'boolean', description: 'Bypass the 6-hour cache.' },
+      },
+    },
+    _meta: { ui: { visibility: ['app'] } },
+  },
+  {
     name: 'list_jobs',
     description: 'List delegated jobs from this bridge session with their state.',
     inputSchema: { type: 'object', properties: {} }
@@ -854,6 +909,9 @@ async function callTool(name, args = {}) {
     case 'set_model': {
       activeModel = String(args.model ?? '').trim();
       return { ok: true, active_model: activeModel || 'opencode-default' };
+    }
+    case 'check_update': {
+      return await checkLatestRelease(!!args.force);
     }
     case 'list_jobs': {
       return {

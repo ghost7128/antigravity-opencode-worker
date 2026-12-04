@@ -47,7 +47,7 @@ const check = (ok, label, detail) => {
 await rpc('initialize', { protocolVersion: '2024-11-05', capabilities: {}, clientInfo: { name: 'selftest', version: '0' } });
 
 const list = await rpc('tools/list', {});
-check(list.result.tools.length === 11, 'tools/list', list.result.tools.map((t) => t.name).join(','));
+check(list.result.tools.length === 12, 'tools/list', list.result.tools.map((t) => t.name).join(','));
 
 const resList = await rpc('resources/list', {});
 check(
