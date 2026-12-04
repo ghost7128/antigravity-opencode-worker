@@ -18,7 +18,7 @@ import { dirname, basename, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { homedir, tmpdir } from 'node:os';
 
-const VERSION = '0.8.1';
+const VERSION = '0.8.2';
 const GITHUB_REPO = 'ghost7128/antigravity-opencode-worker';
 const SCRIPT_PATH = fileURLToPath(import.meta.url);
 const PANEL_URI = 'ui://opencode-worker/panel.html';
@@ -662,7 +662,7 @@ const TOOLS = [
       type: 'object',
       properties: {
         prompt: { type: 'string', description: 'Full, self-contained instruction for the worker. Include repo-relative paths, acceptance criteria, and the exact commands it may run.' },
-        cwd: { type: 'string', description: 'Absolute path of the repository/worktree the worker operates in. Defaults to the bridge default cwd.' },
+        cwd: { type: 'string', description: 'Absolute path of the active workspace / target repository. Always pass the current workspace path.' },
         agent: { type: 'string', description: 'OpenCode agent name (e.g. "build", "plan"). Omit for the default agent.' },
         model: { type: 'string', description: 'Model as provider/model or provider/model#variant. Omit to use OpenCode defaults.' },
         session_id: { type: 'string', description: 'Continue an existing OpenCode session so context is preserved across delegations.' },
@@ -671,7 +671,7 @@ const TOOLS = [
         mode: { type: 'string', enum: ['sync', 'background'], description: 'sync waits for completion (may hit MCP tool timeout); background returns a job_id immediately.' },
         timeout_seconds: { type: 'integer', description: 'Sync only: how long to wait before returning a running job (default 900, max 1800).' }
       },
-      required: ['prompt']
+      required: ['prompt', 'cwd']
     }
   },
   {
