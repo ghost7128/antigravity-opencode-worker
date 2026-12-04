@@ -12,13 +12,13 @@ import { randomUUID } from 'node:crypto';
 import net from 'node:net';
 import {
   existsSync, mkdirSync, appendFileSync, readdirSync,
-  readFileSync, writeFileSync, renameSync, watch, statSync,
+  readFileSync, writeFileSync, renameSync, watch, statSync, realpathSync,
 } from 'node:fs';
 import { dirname, basename, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { homedir, tmpdir } from 'node:os';
 
-const VERSION = '0.8.0';
+const VERSION = '0.8.1';
 const GITHUB_REPO = 'ghost7128/antigravity-opencode-worker';
 const SCRIPT_PATH = fileURLToPath(import.meta.url);
 const PANEL_URI = 'ui://opencode-worker/panel.html';
@@ -1141,7 +1141,16 @@ function runWaitCli(argv) {
 
 // ---------------------------------------------------------------- entrypoint
 
-const isMain = process.argv[1] && resolve(process.argv[1]) === resolve(SCRIPT_PATH);
+function sameFile(a, b) {
+  if (!a || !b) return false;
+  try {
+    return realpathSync(a).toLowerCase() === realpathSync(b).toLowerCase();
+  } catch {
+    return resolve(a).toLowerCase() === resolve(b).toLowerCase();
+  }
+}
+
+const isMain = sameFile(process.argv[1], SCRIPT_PATH);
 
 if (isMain && process.argv[2] === 'wait') {
   runWaitCli(process.argv.slice(3));
