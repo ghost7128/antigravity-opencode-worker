@@ -18,7 +18,7 @@ import { dirname, basename, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { homedir, tmpdir } from 'node:os';
 
-const VERSION = '0.6.0';
+const VERSION = '0.7.0';
 const SCRIPT_PATH = fileURLToPath(import.meta.url);
 const PANEL_URI = 'ui://opencode-worker/panel.html';
 const PANEL_HTML_PATH = join(dirname(SCRIPT_PATH), 'panel.html');
@@ -55,6 +55,8 @@ const DEFAULT_CWD = process.env.AGY_BRIDGE_CWD || process.cwd();
 const LOG_DIR = process.env.AGY_BRIDGE_LOG_DIR || join(tmpdir(), 'agy-opencode-bridge');
 const SYNC_TIMEOUT_MS = Number(process.env.AGY_BRIDGE_TIMEOUT_MS || 900_000);
 const MAX_RETURN_CHARS = Number(process.env.AGY_BRIDGE_MAX_CHARS || 16_000);
+let activeModel = process.env.AGY_BRIDGE_MODEL || '';
+let cachedModels = { at: 0, list: [] };
 
 /**
  * Execution runtime for OpenCode workers:
@@ -573,7 +575,36 @@ function waitFor(job, timeoutMs) {
   });
 }
 
-// ---------------------------------------------------------------- tools
+function listAvailableModels(forceRefresh = false) {
+  const now = Date.now();
+  if (!forceRefresh && cachedModels.list.length > 0 && now - cachedModels.at < 300_000) {
+    return cachedModels.list;
+  }
+  const found = new Set();
+  if (activeModel) found.add(activeModel);
+  if (process.env.AGY_BRIDGE_MODEL) found.add(process.env.AGY_BRIDGE_MODEL);
+  try {
+    const spec = buildSpawnSpec(['models'], DEFAULT_CWD);
+    const out = execFileSync(spec.cmd, spec.args, {
+      ...(spec.spawnCwd ? { cwd: spec.spawnCwd } : {}),
+      encoding: 'utf8',
+      timeout: 10_000,
+      windowsHide: true,
+      stdio: ['ignore', 'pipe', 'ignore'],
+    });
+    for (const raw of out.split(/\r?\n/)) {
+      const line = raw.trim();
+      if (/^[a-zA-Z0-9._-]+\/[a-zA-Z0-9._:#-]+$/.test(line)) {
+        found.add(line);
+      }
+    }
+  } catch { /* ignore */ }
+  const list = [...found].sort((a, b) => a.localeCompare(b));
+  cachedModels = { at: now, list };
+  return list;
+}
+
+  // ---------------------------------------------------------------- tools
 
 const TOOLS = [
   {
@@ -646,6 +677,29 @@ const TOOLS = [
     _meta: { ui: { visibility: ['app'] } },
   },
   {
+    name: 'list_models',
+    description: 'Internal app-only tool returning available OpenCode models and the currently selected default model.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        refresh: { type: 'boolean', description: 'Force re-querying `opencode models`.' },
+      },
+    },
+    _meta: { ui: { visibility: ['app'] } },
+  },
+  {
+    name: 'set_model',
+    description: 'Internal app-only tool to switch the default OpenCode model used by subsequent delegated tasks.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        model: { type: 'string', description: 'Model as provider/model, or empty string to use OpenCode default.' },
+      },
+      required: ['model'],
+    },
+    _meta: { ui: { visibility: ['app'] } },
+  },
+  {
     name: 'list_jobs',
     description: 'List delegated jobs from this bridge session with their state.',
     inputSchema: { type: 'object', properties: {} }
@@ -694,7 +748,7 @@ function buildPanelSnapshot(maxOutputChars = 2000) {
     updated_at: new Date().toISOString(),
     bridge: {
       version: VERSION,
-      default_model: process.env.AGY_BRIDGE_MODEL || 'opencode-default',
+      default_model: activeModel || 'opencode-default',
       default_cwd: DEFAULT_CWD,
       worker_proxy: WORKER_PROXY_POLICY,
     },
@@ -721,7 +775,7 @@ async function callTool(name, args = {}) {
         prompt,
         cwd,
         agent: args.agent || process.env.AGY_BRIDGE_AGENT || undefined,
-        model: args.model || process.env.AGY_BRIDGE_MODEL || undefined,
+        model: args.model || activeModel || undefined,
         sessionId: args.session_id,
         worktree: args.worktree,
         title: args.title,
@@ -769,7 +823,7 @@ async function callTool(name, args = {}) {
         prompt: instruction,
         cwd: prev.spec.cwd || DEFAULT_CWD,
         agent: prev.spec.agent || process.env.AGY_BRIDGE_AGENT || undefined,
-        model: prev.spec.model || process.env.AGY_BRIDGE_MODEL || undefined,
+        model: prev.spec.model || activeModel || undefined,
         sessionId: prev.sessionId || prev.spec.sessionId || undefined,
         worktree: prev.spec.worktree,
         title: prev.spec.title ? `${prev.spec.title} (steered)` : `steered ${prev.id}`,
@@ -792,6 +846,14 @@ async function callTool(name, args = {}) {
         }
       }
       return { ok: true, removed };
+    }
+    case 'list_models': {
+      const models = listAvailableModels(!!args.refresh);
+      return { ok: true, active_model: activeModel, models };
+    }
+    case 'set_model': {
+      activeModel = String(args.model ?? '').trim();
+      return { ok: true, active_model: activeModel || 'opencode-default' };
     }
     case 'list_jobs': {
       return {
@@ -823,7 +885,7 @@ async function callTool(name, args = {}) {
         ...(PATH_MAP ? { path_map: PATH_MAP } : {}),
         opencode_cli: RUNTIME === 'local' ? resolveCli() : (process.env.OPENCODE_CLI || 'opencode'),
         default_cwd: DEFAULT_CWD,
-        default_model: process.env.AGY_BRIDGE_MODEL || 'opencode-default',
+        default_model: activeModel || 'opencode-default',
         default_agent: process.env.AGY_BRIDGE_AGENT || 'opencode-default',
         worker_proxy: WORKER_PROXY_POLICY,
         worker_proxy_probe: WORKER_PROXY_PROBE_URL,
