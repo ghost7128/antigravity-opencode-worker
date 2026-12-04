@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <!-- Background badge -->
+  <rect x="6" y="6" width="116" height="116" rx="28" fill="#18221A" stroke="#4ADE80" stroke-width="4"/>
+  <!-- Subtle gear / warband cog silhouette -->
+  <circle cx="64" cy="64" r="44" stroke="#22C55E" stroke-opacity="0.22" stroke-width="6" stroke-dasharray="10 8"/>
+  <!-- Pointed Ork ears -->
+  <path d="M26 56 L12 46 L22 68 Z" fill="#4ADE80" stroke="#14532D" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M102 56 L116 46 L106 68 Z" fill="#4ADE80" stroke="#14532D" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Ork head -->
+  <path d="M30 56 C30 34 45 24 64 24 C83 24 98 34 98 56 L96 80 C96 95 82 104 64 104 C46 104 32 95 32 80 Z" fill="#4ADE80" stroke="#14532D" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- Mekboy welding goggles strap -->
+  <rect x="27" y="42" width="74" height="10" rx="4" fill="#334155"/>
+  <!-- Mekboy goggles lenses -->
+  <circle cx="48" cy="48" r="13" fill="#0F172A" stroke="#F59E0B" stroke-width="4"/>
+  <circle cx="80" cy="48" r="13" fill="#0F172A" stroke="#F59E0B" stroke-width="4"/>
+  <!-- Glowing terminal eyes inside goggles -->
+  <path d="M43 44 L49 48 L43 52" stroke="#38BDF8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="51" y1="52" x2="55" y2="52" stroke="#38BDF8" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="80" cy="48" r="4.5" fill="#EF4444"/>
+  <circle cx="81.5" cy="46.5" r="1.5" fill="#FECACA"/>
+  <!-- Fierce brow -->
+  <path d="M36 62 L56 66 M92 62 L72 66" stroke="#14532D" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- Jaw & grin -->
+  <path d="M42 82 Q64 90 86 82" stroke="#14532D" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <!-- Classic Ork tusks -->
+  <path d="M46 84 L41 70 L52 82 Z" fill="#FEF9C3" stroke="#14532D" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M82 84 L87 70 L76 82 Z" fill="#FEF9C3" stroke="#14532D" stroke-width="2.5" stroke-linejoin="round"/>
+</svg>

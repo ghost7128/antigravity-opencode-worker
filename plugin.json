@@ -1,0 +1,11 @@
+{
+  "name": "opencode-worker",
+  "displayName": "OpenCode Worker",
+  "logo": "assets/logo.svg",
+  "description": "Delegate coding tasks, refactors, and test runs from Antigravity to local OpenCode CLI workers via a zero-dependency MCP bridge and side-pane Warband dashboard.",
+  "suggestedPrompts": [
+    "Help me set up and verify the opencode-worker plugin for my local OpenCode CLI",
+    "Delegate a multi-file refactor to opencode-worker in background mode",
+    "Run two parallel opencode-worker tasks in isolated git worktrees"
+  ]
+}

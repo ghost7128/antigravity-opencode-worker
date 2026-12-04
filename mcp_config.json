@@ -1,0 +1,29 @@
+{
+  "mcpServers": {
+    "opencode-worker": {
+      "command": "node",
+      "args": [
+        "${PLUGIN_ROOT}/server/agy-opencode-bridge.mjs"
+      ],
+      "env": {
+        "AGY_BRIDGE_CWD": "<DEFAULT_PROJECT_DIR>",
+        "AGY_BRIDGE_MODEL": "",
+        "AGY_BRIDGE_AGENT": "",
+        "AGY_WORKER_PROXY": "auto",
+        "AGY_BRIDGE_MAX_CHARS": "16000"
+      },
+      "timeoutSeconds": 900,
+      "tools": {
+        "delegate_task": {
+          "eager": true
+        },
+        "task_status": {
+          "eager": true
+        },
+        "task_cancel": {
+          "eager": true
+        }
+      }
+    }
+  }
+}
