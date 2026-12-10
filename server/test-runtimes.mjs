@@ -6,6 +6,7 @@ import {
   winToWslPath,
   mapHostToRemotePath,
   buildSpawnSpec,
+  buildCliCandidates,
 } from './agy-opencode-bridge.mjs';
 
 // 1. parsePathMap
@@ -72,5 +73,29 @@ const localSpec = buildSpawnSpec(['run', '--', 'hi'], '/tmp/repo', {
 });
 assert.equal(localSpec.cmd, '/usr/local/bin/opencode');
 assert.equal(localSpec.spawnCwd, '/tmp/repo');
+
+// 7. buildCliCandidates - Windows desktop resources fallback & priority
+const winCandidates = buildCliCandidates({
+  platform: 'win32',
+  home: 'C:\\Users\\Alice',
+  env: { LOCALAPPDATA: 'C:\\Users\\Alice\\AppData\\Local' },
+  desktopCli: null,
+});
+assert.ok(
+  winCandidates.some((p) => p.endsWith('Programs\\ai.opencode.desktop\\resources\\opencode-cli.exe') || p.endsWith('Programs/ai.opencode.desktop/resources/opencode-cli.exe')),
+  'includes Windows OpenCode Desktop resources/opencode-cli.exe fallback',
+);
+assert.equal(winCandidates[winCandidates.length - 1], 'opencode');
+
+const explicitCandidates = buildCliCandidates({
+  platform: 'win32',
+  home: 'C:\\Users\\Alice',
+  env: {
+    OPENCODE_CLI: 'D:\\Tools\\opencode-cli.exe',
+    LOCALAPPDATA: 'C:\\Users\\Alice\\AppData\\Local',
+  },
+  desktopCli: 'C:\\Users\\Alice\\AppData\\Roaming\\ai.opencode.desktop\\cli\\1.0\\opencode-cli.exe',
+});
+assert.equal(explicitCandidates[0], 'D:\\Tools\\opencode-cli.exe');
 
 console.log('PASS  all runtime unit tests passed');

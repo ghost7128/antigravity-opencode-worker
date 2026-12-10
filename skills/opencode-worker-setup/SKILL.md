@@ -17,6 +17,7 @@ First determine where `opencode` runs relative to Antigravity:
     (Get-Command node -ErrorAction SilentlyContinue).Source
     (Get-Command opencode -ErrorAction SilentlyContinue).Source
     Get-ChildItem "$env:APPDATA\ai.opencode.desktop\cli" -Recurse -Filter "opencode-cli.exe" -ErrorAction SilentlyContinue | Select-Object -ExpandProperty FullName
+    Test-Path "$env:LOCALAPPDATA\Programs\ai.opencode.desktop\resources\opencode-cli.exe"
     ```
   - macOS / Linux:
     ```bash
@@ -49,8 +50,9 @@ Ask the user (or check their OpenCode config) for:
 Update `<plugin-dir>/mcp_config.json` with the detected absolute paths and chosen env vars:
 - Set `"command"` to the absolute `node` path (or `"node"` if it is on `PATH`).
 - Set `"args"` to `["<plugin-dir>/server/agy-opencode-bridge.mjs"]`.
-- If the CLI is in a non-standard location, add `"OPENCODE_CLI": "<path-to-opencode>"` to `"env"`.
+- If the CLI is in a non-standard location, add `"OPENCODE_CLI": "<path-to-opencode>"` to `"env"`. (Windows OpenCode Desktop installs at `%LOCALAPPDATA%\Programs\ai.opencode.desktop\resources\opencode-cli.exe` are auto-detected starting in v0.8.6.)
 - Remove any empty env vars that are not needed.
+- Check `~/.gemini/config/mcp_config.json` for any legacy manual `opencode-worker` entry and remove it so Antigravity does not expose duplicate MCP servers.
 
 ## 4. Verify with `selftest.mjs`
 

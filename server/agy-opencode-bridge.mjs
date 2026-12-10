@@ -18,7 +18,7 @@ import { dirname, basename, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { homedir, tmpdir } from 'node:os';
 
-const VERSION = '0.8.5';
+const VERSION = '0.8.6';
 const GITHUB_REPO = 'ghost7128/antigravity-opencode-worker';
 const SCRIPT_PATH = fileURLToPath(import.meta.url);
 const PANEL_URI = 'ui://opencode-worker/panel.html';
@@ -26,31 +26,48 @@ const PANEL_HTML_PATH = join(dirname(SCRIPT_PATH), 'panel.html');
 
 // ---------------------------------------------------------------- config
 
-/** Newest opencode-cli.exe shipped inside the OpenCode desktop app, if present. */
-function desktopBundledCli() {
-  const base = join(process.env.APPDATA || '', 'ai.opencode.desktop', 'cli');
-  if (!existsSync(base)) return null;
-  try {
-    const dirs = readdirSync(base, { withFileTypes: true })
-      .filter((d) => d.isDirectory())
-      .map((d) => d.name)
-      .sort()
-      .reverse();
-    for (const d of dirs) {
-      const exe = join(base, d, process.platform === 'win32' ? 'opencode-cli.exe' : 'opencode-cli');
-      if (existsSync(exe)) return exe;
-    }
-  } catch { /* ignore */ }
+/** Newest opencode-cli binary shipped inside the OpenCode desktop app, if present. */
+function desktopBundledCli(env = process.env, platform = process.platform) {
+  const cliName = platform === 'win32' ? 'opencode-cli.exe' : 'opencode-cli';
+  const base = join(env.APPDATA || '', 'ai.opencode.desktop', 'cli');
+  if (env.APPDATA && existsSync(base)) {
+    try {
+      const dirs = readdirSync(base, { withFileTypes: true })
+        .filter((d) => d.isDirectory())
+        .map((d) => d.name)
+        .sort()
+        .reverse();
+      for (const d of dirs) {
+        const exe = join(base, d, cliName);
+        if (existsSync(exe)) return exe;
+      }
+    } catch { /* ignore */ }
+  }
   return null;
 }
 
-const CLI_CANDIDATES = [
-  process.env.OPENCODE_CLI,
-  join(homedir(), '.opencode', 'bin', process.platform === 'win32' ? 'opencode.exe' : 'opencode'),
-  join(process.env.LOCALAPPDATA || '', 'Programs', 'opencode', process.platform === 'win32' ? 'opencode.exe' : 'opencode'),
-  desktopBundledCli(),
-  'opencode',
-].filter(Boolean);
+export function buildCliCandidates(opts = {}) {
+  const env = opts.env || process.env;
+  const platform = opts.platform || process.platform;
+  const home = opts.home || homedir();
+  const isWin = platform === 'win32';
+  const binName = isWin ? 'opencode.exe' : 'opencode';
+  const cliName = isWin ? 'opencode-cli.exe' : 'opencode-cli';
+  const bundled = opts.desktopCli !== undefined ? opts.desktopCli : desktopBundledCli(env, platform);
+  return [
+    env.OPENCODE_CLI,
+    join(home, '.opencode', 'bin', binName),
+    env.LOCALAPPDATA ? join(env.LOCALAPPDATA, 'Programs', 'opencode', binName) : null,
+    bundled,
+    isWin && env.LOCALAPPDATA
+      ? join(env.LOCALAPPDATA, 'Programs', 'ai.opencode.desktop', 'resources', cliName)
+      : null,
+    platform === 'darwin'
+      ? '/Applications/OpenCode.app/Contents/Resources/opencode-cli'
+      : null,
+    'opencode',
+  ].filter(Boolean);
+}
 
 const DEFAULT_CWD = process.env.AGY_BRIDGE_CWD || process.cwd();
 const LOG_DIR = process.env.AGY_BRIDGE_LOG_DIR || join(tmpdir(), 'agy-opencode-bridge');
@@ -239,7 +256,7 @@ let resolvedCli = null;
 function resolveCli() {
   if (resolvedCli) return resolvedCli;
   let bare = null;
-  for (const c of CLI_CANDIDATES) {
+  for (const c of buildCliCandidates()) {
     if (c.includes('\\') || c.includes('/')) {
       // absolute paths must exist
       if (existsSync(c)) return (resolvedCli = c);
