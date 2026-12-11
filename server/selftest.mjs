@@ -47,7 +47,26 @@ const check = (ok, label, detail) => {
 await rpc('initialize', { protocolVersion: '2024-11-05', capabilities: {}, clientInfo: { name: 'selftest', version: '0' } });
 
 const list = await rpc('tools/list', {});
-check(list.result.tools.length === 12, 'tools/list', list.result.tools.map((t) => t.name).join(','));
+const toolNames = list.result.tools.map((t) => t.name);
+// Exact expected tool surface (board + panel + core job tools).
+const EXPECTED_TOOL_NAMES = [
+  'delegate_task', 'task_status', 'task_cancel', 'task_steer', 'clear_history',
+  'list_models', 'set_model', 'check_update', 'list_jobs', 'bridge_info',
+  'board_create', 'board_post', 'board_read', 'board_close',
+  'open_panel', 'panel_snapshot', 'panel_post',
+];
+const missingTools = EXPECTED_TOOL_NAMES.filter((n) => !toolNames.includes(n));
+const unexpectedTools = toolNames.filter((n) => !EXPECTED_TOOL_NAMES.includes(n));
+const toolDiff = [
+  missingTools.length ? `missing=${missingTools.join(',')}` : '',
+  unexpectedTools.length ? `unexpected=${unexpectedTools.join(',')}` : '',
+  `count=${toolNames.length}/${EXPECTED_TOOL_NAMES.length}`,
+].filter(Boolean).join(' ');
+check(
+  missingTools.length === 0 && unexpectedTools.length === 0 && toolNames.length === EXPECTED_TOOL_NAMES.length,
+  'tools/list',
+  toolDiff,
+);
 
 const resList = await rpc('resources/list', {});
 check(

@@ -13,36 +13,142 @@
     font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
     font-size: 13px; line-height: 1.45;
   }
-  .shell { display: flex; flex-direction: column; height: 100%; padding: 12px; gap: 10px; }
-  .hdr { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .brand { display: flex; align-items: center; gap: 10px; }
-  .logo { width: 32px; height: 32px; flex-shrink: 0; }
-  .title { font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .shell { display: flex; flex-direction: column; height: 100%; padding: 12px; gap: 8px; overflow: hidden; }
+  .hdr { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0; }
+  .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .logo { width: 28px; height: 28px; flex-shrink: 0; }
+  .title { font-weight: 600; font-size: 13.5px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .sub { font-size: 11px; color: var(--color-text-secondary, #8b949e); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hdr-actions { display: flex; gap: 5px; flex-shrink: 0; }
   .upd-wrap { display: inline-flex; align-items: center; border-radius: 999px; border: 1px solid rgba(74,222,128,.4); background: rgba(74,222,128,.1); overflow: hidden; }
   .upd-pill { background: none; border: none; color: #4ade80; font-size: 10px; font-weight: 600; padding: 1px 6px; cursor: pointer; }
   .upd-pill:hover { background: rgba(74,222,128,.18); }
   .upd-x { background: none; border: none; border-left: 1px solid rgba(74,222,128,.25); color: #8b949e; font-size: 10px; padding: 1px 5px; cursor: pointer; }
   .upd-x:hover { color: #e6edf3; }
-  .sub { font-size: 11px; color: var(--color-text-secondary, #8b949e); }
-  .hdr-actions { display: flex; gap: 6px; }
-  .model-bar { display: flex; align-items: center; gap: 6px; }
-  .model-lbl { font-size: 11px; font-weight: 600; color: var(--color-text-secondary, #8b949e); white-space: nowrap; }
-  .model-select {
+
+  .bar-row { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .bar-lbl { font-size: 11px; font-weight: 600; color: var(--color-text-secondary, #8b949e); white-space: nowrap; }
+  .sel {
     flex: 1; min-width: 0; padding: 4px 8px; border-radius: 6px; font-size: 12px;
     background: var(--color-background-secondary, #161b22);
     color: var(--color-text-primary, #e6edf3);
     border: 1px solid var(--color-border-primary, #30363d);
   }
-  .stats { display: flex; flex-wrap: wrap; gap: 6px; }
-  .pill { font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 500; border: 1px solid var(--color-border-primary, #30363d); }
-  .pill-run { color: #4ade80; border-color: rgba(74,222,128,.35); background: rgba(74,222,128,.08); }
-  .pill-done { color: #38bdf8; border-color: rgba(56,189,248,.35); background: rgba(56,189,248,.08); }
-  .pill-err { color: #f87171; border-color: rgba(248,113,113,.35); background: rgba(248,113,113,.08); }
-  .pill-muted { color: var(--color-text-secondary, #8b949e); }
-  .list { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; flex: 1; padding-right: 2px; }
-  .empty { text-align: center; padding: 36px 16px; border: 1px dashed var(--color-border-primary, #30363d); border-radius: 10px; }
-  .empty-title { font-weight: 600; margin-bottom: 4px; }
-  .empty-sub { font-size: 12px; color: var(--color-text-secondary, #8b949e); }
+
+  .board-banner {
+    background: var(--color-background-secondary, #161b22);
+    border: 1px solid var(--color-border-primary, #30363d);
+    border-radius: 10px; padding: 9px 11px; display: flex; flex-direction: column; gap: 5px; flex-shrink: 0;
+  }
+  .board-banner-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .board-name { font-weight: 600; font-size: 13px; display: flex; align-items: center; gap: 6px; }
+  .board-goal { font-size: 12px; color: var(--color-text-secondary, #9ca3af); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .board-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 11px; color: var(--color-text-secondary, #8b949e); }
+
+  .pill { font-size: 10.5px; padding: 1px 7px; border-radius: 999px; font-weight: 600; border: 1px solid var(--color-border-primary, #30363d); display: inline-flex; align-items: center; gap: 4px; }
+  .pill-run { color: #4ade80; border-color: rgba(74,222,128,.35); background: rgba(74,222,128,.1); }
+  .pill-wait { color: #fbbf24; border-color: rgba(251,191,36,.35); background: rgba(251,191,36,.1); }
+  .pill-done { color: #38bdf8; border-color: rgba(56,189,248,.35); background: rgba(56,189,248,.1); }
+  .pill-err { color: #f87171; border-color: rgba(248,113,113,.35); background: rgba(248,113,113,.1); }
+  .pill-muted { color: var(--color-text-secondary, #8b949e); background: rgba(148,163,184,.08); }
+  .pill-mon { color: #c084fc; border-color: rgba(192,132,252,.35); background: rgba(192,132,252,.1); }
+
+  .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+  .dot-working { background: #4ade80; box-shadow: 0 0 6px rgba(74,222,128,.7); animation: pulse 1.3s ease-in-out infinite; }
+  .dot-waiting, .dot-idle { background: #fbbf24; }
+  .dot-done { background: #38bdf8; }
+  .dot-error { background: #f87171; }
+
+  .roster-strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; flex-shrink: 0; }
+  .roster-chip {
+    display: flex; align-items: center; gap: 6px; padding: 5px 9px; border-radius: 8px;
+    background: var(--color-background-secondary, #161b22);
+    border: 1px solid var(--color-border-primary, #30363d);
+    color: var(--color-text-primary, #e6edf3);
+    cursor: pointer; white-space: nowrap; font-size: 11.5px; transition: border-color .15s;
+  }
+  .roster-chip:hover { border-color: #60a5fa; }
+  .roster-chip.active { border-color: #4ade80; background: rgba(74,222,128,.08); }
+  .roster-model { font-size: 10px; color: var(--color-text-secondary, #8b949e); max-width: 110px; overflow: hidden; text-overflow: ellipsis; }
+  .roster-q { font-size: 10px; padding: 0 5px; border-radius: 999px; background: rgba(251,191,36,.18); color: #fbbf24; font-weight: 600; }
+
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--color-border-primary, #30363d); flex-shrink: 0; }
+  .tab {
+    background: none; border: none; border-bottom: 2px solid transparent; padding: 5px 10px;
+    color: var(--color-text-secondary, #8b949e); font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .tab:hover { color: var(--color-text-primary, #e6edf3); }
+  .tab.active { color: #4ade80; border-bottom-color: #4ade80; }
+
+  .scroll-pane { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 2px; min-height: 0; }
+
+  /* Swarm-style Timeline */
+  .timeline { position: relative; display: flex; flex-direction: column; gap: 8px; padding-left: 16px; }
+  .timeline::before {
+    content: ''; position: absolute; left: 5px; top: 8px; bottom: 8px; width: 2px;
+    background: var(--color-border-primary, #30363d); border-radius: 2px;
+  }
+  .tl-item {
+    position: relative; background: var(--color-background-secondary, #161b22);
+    border: 1px solid var(--color-border-primary, #30363d);
+    border-radius: 9px; padding: 8px 10px; display: flex; flex-direction: column; gap: 5px;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .tl-item.flash { border-color: #38bdf8; box-shadow: 0 0 0 2px rgba(56,189,248,.28); }
+  .tl-item::before {
+    content: ''; position: absolute; left: -15px; top: 13px; width: 9px; height: 9px; border-radius: 50%;
+    background: #64748b; border: 2px solid var(--color-background-primary, #111315);
+  }
+  .tl-item.kind-brief::before { background: #38bdf8; }
+  .tl-item.kind-done::before { background: #4ade80; }
+  .tl-item.kind-monitor::before { background: #c084fc; }
+  .tl-item.kind-system::before { background: #fbbf24; }
+  .tl-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 11px; }
+  .seq-tag { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-weight: 700; color: #94a3b8; font-size: 11px; }
+  .from-pill { font-weight: 700; padding: 1px 6px; border-radius: 5px; font-size: 11px; }
+  .from-coordinator { background: rgba(56,189,248,.16); color: #38bdf8; }
+  .from-monitor { background: rgba(192,132,252,.18); color: #c084fc; }
+  .from-user { background: rgba(251,191,36,.18); color: #fbbf24; }
+  .from-system { background: rgba(148,163,184,.18); color: #cbd5e1; }
+  .from-worker { background: rgba(74,222,128,.16); color: #4ade80; }
+  .kind-badge { font-size: 9.5px; text-transform: uppercase; font-weight: 700; padding: 1px 5px; border-radius: 4px; letter-spacing: .3px; }
+  .kb-brief { background: rgba(56,189,248,.14); color: #7dd3fc; }
+  .kb-done { background: rgba(74,222,128,.2); color: #4ade80; }
+  .kb-monitor { background: rgba(192,132,252,.18); color: #d8b4fe; }
+  .kb-system { background: rgba(251,191,36,.16); color: #fde68a; }
+  .tl-time { margin-left: auto; color: var(--color-text-secondary, #8b949e); font-size: 10.5px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+  .tl-body { font-size: 12.2px; white-space: pre-wrap; word-break: break-word; color: var(--color-text-primary, #e6edf3); }
+
+  .hl-mention {
+    display: inline-block; padding: 0 4px; border-radius: 4px; font-weight: 600;
+    background: rgba(56,189,248,.16); color: #7dd3fc;
+  }
+  .hl-mention-coord { background: rgba(251,191,36,.18); color: #fde68a; }
+  .hl-done {
+    display: inline-block; padding: 0 5px; border-radius: 4px; font-weight: 700;
+    background: rgba(74,222,128,.22); color: #4ade80;
+  }
+  .hl-ref {
+    display: inline-block; padding: 0 4px; border-radius: 4px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 11px; font-weight: 600; cursor: pointer; border: none;
+    background: rgba(148,163,184,.18); color: #cbd5e1;
+  }
+  .hl-ref:hover { background: rgba(56,189,248,.28); color: #e0f2fe; }
+
+  .composer {
+    display: flex; flex-direction: column; gap: 5px; flex-shrink: 0;
+    border-top: 1px solid var(--color-border-primary, #30363d); padding-top: 8px;
+  }
+  .quick-mentions { display: flex; gap: 4px; flex-wrap: wrap; }
+  .qm-btn {
+    font-size: 10.5px; padding: 1px 6px; border-radius: 5px; cursor: pointer;
+    background: var(--color-background-tertiary, #21262d); color: #7dd3fc;
+    border: 1px solid var(--color-border-primary, #30363d);
+  }
+  .qm-btn:hover { border-color: #38bdf8; }
+  .composer-form { display: flex; gap: 6px; }
+
+  /* Worker Cards */
   .card {
     background: var(--color-background-secondary, #161b22);
     border: 1px solid var(--color-border-primary, #30363d);
@@ -53,11 +159,12 @@
   .job-name { font-weight: 600; }
   .card-meta { display: flex; flex-wrap: wrap; gap: 8px; font-size: 11px; color: var(--color-text-secondary, #8b949e); }
   .st { font-size: 10px; text-transform: uppercase; font-weight: 700; padding: 1px 6px; border-radius: 4px; }
-  .st-run { background: rgba(74,222,128,.18); color: #4ade80; }
+  .st-working { background: rgba(74,222,128,.18); color: #4ade80; }
+  .st-waiting, .st-idle { background: rgba(251,191,36,.18); color: #fbbf24; }
   .st-done { background: rgba(56,189,248,.18); color: #38bdf8; }
-  .st-err { background: rgba(248,113,113,.18); color: #f87171; }
-  .st-cancel { background: rgba(148,163,184,.18); color: #94a3b8; }
+  .st-error { background: rgba(248,113,113,.18); color: #f87171; }
   .tag { font-size: 10px; padding: 1px 6px; border-radius: 4px; background: rgba(245,158,11,.16); color: #fbbf24; }
+  .tag-model { font-size: 10px; padding: 1px 6px; border-radius: 4px; background: rgba(148,163,184,.15); color: #cbd5e1; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
   .sec { display: flex; flex-direction: column; gap: 4px; }
   .sec-lbl { font-size: 11px; font-weight: 600; color: var(--color-text-secondary, #8b949e); }
   .clickable { cursor: pointer; user-select: none; }
@@ -72,19 +179,19 @@
   }
   .chip:hover { border-color: #4ade80; }
   .pre {
-    margin: 0; padding: 8px; border-radius: 6px; max-height: 180px; overflow: auto;
+    margin: 0; padding: 8px; border-radius: 6px; max-height: 160px; overflow: auto;
     background: var(--color-background-tertiary, #0d1117);
     border: 1px solid var(--color-border-primary, #30363d);
     font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 11px; white-space: pre-wrap; word-break: break-word;
   }
   .err-box, .banner-err {
-    padding: 6px 8px; border-radius: 6px; font-size: 12px;
+    padding: 6px 8px; border-radius: 6px; font-size: 12px; flex-shrink: 0;
     background: rgba(248,113,113,.12); border: 1px solid rgba(248,113,113,.35); color: #f87171;
   }
   .card-foot { display: flex; justify-content: flex-end; align-items: center; gap: 6px; flex-wrap: wrap; }
-  .steer-form { display: flex; flex: 1; min-width: 180px; gap: 6px; }
+  .steer-form { display: flex; flex: 1; min-width: 160px; gap: 6px; }
   .steer-input {
-    flex: 1; min-width: 0; padding: 4px 8px; border-radius: 6px; font-size: 12px;
+    flex: 1; min-width: 0; padding: 5px 8px; border-radius: 6px; font-size: 12px;
     background: var(--color-background-tertiary, #0d1117);
     color: var(--color-text-primary, #e6edf3);
     border: 1px solid var(--color-border-primary, #30363d);
@@ -96,8 +203,12 @@
     border: 1px solid var(--color-border-primary, #30363d);
   }
   .btn:hover { border-color: var(--color-text-secondary, #8b949e); }
+  .btn-primary { background: rgba(74,222,128,.16); color: #4ade80; border-color: rgba(74,222,128,.4); font-weight: 600; }
   .btn-danger { color: #f87171; border-color: rgba(248,113,113,.4); }
   .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .empty { text-align: center; padding: 36px 16px; border: 1px dashed var(--color-border-primary, #30363d); border-radius: 10px; margin-top: 8px; }
+  .empty-title { font-weight: 600; margin-bottom: 4px; }
+  .empty-sub { font-size: 12px; color: var(--color-text-secondary, #8b949e); }
   .boot { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; gap: 10px; color: var(--color-text-secondary, #8b949e); font-size: 12px; }
   @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
   .boot-pulse { animation: pulse 1.4s ease-in-out infinite; }
@@ -221,7 +332,214 @@ Boolean requesting whether a visible border and background is provided by the ho
 - omitted: host decides border`)}),GA=f.object({method:f.literal("ui/request-display-mode"),params:f.object({mode:Xc.describe("The display mode being requested.")})}),ZE=f.object({mode:Xc.describe("The display mode that was actually set. May differ from requested if not supported.")}).passthrough(),FE=f.union([f.literal("model"),f.literal("app")]).describe("Tool visibility scope - who can access the tool."),WA=f.object({resourceUri:f.string().optional(),visibility:f.array(FE).optional().describe(`Who can access this tool. Default: ["model", "app"]
 - "model": Tool visible to and callable by the agent
 - "app": Tool callable by the app from this server only`),csp:f.never().optional(),permissions:f.never().optional()}),YA=f.object({mimeTypes:f.array(f.string()).optional().describe('Array of supported MIME types for UI resources.\nMust include `"text/html;profile=mcp-app"` for MCP Apps support.')}),XA=f.object({method:f.literal("ui/download-file"),params:f.object({contents:f.array(f.union([Rn,Pn])).describe("Resource contents to download \u2014 embedded (inline data) or linked (host fetches). Uses standard MCP resource types.")})}),QA=f.object({method:f.literal("ui/message"),params:f.object({role:f.literal("user").describe('Message role, currently only "user" is supported.'),content:f.array(Yt).describe("Message content blocks (text, image, etc.).")})}),eU=f.object({method:f.literal("ui/notifications/sandbox-resource-ready"),params:f.object({html:f.string().describe("HTML content to load into the inner iframe."),sandbox:f.string().optional().describe("Optional override for the inner iframe's sandbox attribute."),csp:n_.optional().describe("CSP configuration from resource metadata."),permissions:i_.optional().describe("Sandbox permissions from resource metadata.")})}),JE=f.object({method:f.literal("ui/notifications/tool-result"),params:Lr.describe("Standard MCP tool execution result.")}),Oz=f.object({toolInfo:f.object({id:Pt.optional().describe("JSON-RPC id of the tools/call request."),tool:Mr.describe("Tool definition including name, inputSchema, etc.")}).optional().describe("Metadata of the tool call that instantiated this App."),theme:RE.optional().describe("Current color theme preference."),styles:DE.optional().describe("Style configuration for theming the app."),displayMode:Xc.optional().describe("How the UI is currently displayed."),availableDisplayModes:f.array(Xc).optional().describe("Display modes the host supports."),containerDimensions:f.union([f.object({height:f.number().describe("Fixed container height in pixels.")}),f.object({maxHeight:f.union([f.number(),f.undefined()]).optional().describe("Maximum container height in pixels.")})]).and(f.union([f.object({width:f.number().describe("Fixed container width in pixels.")}),f.object({maxWidth:f.union([f.number(),f.undefined()]).optional().describe("Maximum container width in pixels.")})])).optional().describe(`Container dimensions. Represents the dimensions of the iframe or other
-container holding the app. Specify either width or maxWidth, and either height or maxHeight.`),locale:f.string().optional().describe("User's language and region preference in BCP 47 format."),timeZone:f.string().optional().describe("User's timezone in IANA format."),userAgent:f.string().optional().describe("Host application identifier."),platform:f.union([f.literal("web"),f.literal("desktop"),f.literal("mobile")]).optional().describe("Platform type for responsive design decisions."),deviceCapabilities:f.object({touch:f.boolean().optional().describe("Whether the device supports touch input."),hover:f.boolean().optional().describe("Whether the device supports hover interactions.")}).optional().describe("Device input capabilities."),safeAreaInsets:f.object({top:f.number().describe("Top safe area inset in pixels."),right:f.number().describe("Right safe area inset in pixels."),bottom:f.number().describe("Bottom safe area inset in pixels."),left:f.number().describe("Left safe area inset in pixels.")}).optional().describe("Mobile safe area boundaries in pixels.")}).passthrough(),HE=f.object({method:f.literal("ui/notifications/host-context-changed"),params:Oz.describe("Partial context update containing only changed fields.")}),tU=f.object({method:f.literal("ui/update-model-context"),params:f.object({content:f.array(Yt).optional().describe("Context content blocks (text, image, etc.)."),structuredContent:f.record(f.string(),f.unknown().describe("Structured content for machine-readable context data.")).optional().describe("Structured content for machine-readable context data.")})}),rU=f.object({method:f.literal("ui/initialize"),params:f.object({appInfo:Gt.describe("App identification (name and version)."),appCapabilities:VE.describe("Features and capabilities this app provides."),protocolVersion:f.string().describe("Protocol version this app supports.")})}),BE=f.object({protocolVersion:f.string().describe('Negotiated protocol version string (e.g., "2025-11-21").'),hostInfo:Gt.describe("Host application identification and version."),hostCapabilities:qE.describe("Features and capabilities provided by the host."),hostContext:Oz.describe("Rich context about the host environment.")}).passthrough(),KE={target:"draft-2020-12"};async function Tz(e,t){let n=e["~standard"];if(n.jsonSchema)return n.jsonSchema[t](KE);throw Error(`Schema (vendor: ${n.vendor}) does not implement Standard JSON Schema (~standard.jsonSchema). Use a library that does (zod v4, ArkType, Valibot) or wrap your schema accordingly.`)}async function Ez(e,t,n=""){let o=await e["~standard"].validate(t);if(o.issues){let r=o.issues.map(i=>{let a=i.path?.map(s=>typeof s=="object"?s.key:s).join(".");return a?`${a}: ${i.message}`:i.message}).join("; ");throw Error(n+r)}return o.value}function o_(e){let t=document.documentElement;t.setAttribute("data-theme",e),t.style.colorScheme=e}function a_(e,t=document.documentElement){for(let[n,o]of Object.entries(e))o!==void 0&&t.style.setProperty(n,o)}function GE(e,t){let n={...e,...t};return t.experimental!==void 0&&(n.experimental={...e.experimental,...t.experimental}),t.tools!==void 0&&(n.tools={...e.tools,...t.tools}),n}var am=class am extends Wc{constructor(n,o={},r={autoResize:!0}){super(r);R(this,"_appInfo");R(this,"_appCapabilities");R(this,"options");R(this,"_hostCapabilities");R(this,"_hostInfo");R(this,"_hostContext");R(this,"_registeredTools",{});R(this,"_initializedSent",!1);R(this,"_registeredEvents",new Set);R(this,"_events",new e_);R(this,"_methods",new t_);R(this,"setRequestHandler",(...n)=>{let[o,...r]=Rz("request",n)??n;this._methods.claim(o,"setRequestHandler"),super.setRequestHandler.call(this,o,...r)});R(this,"setNotificationHandler",(...n)=>{let[o,...r]=Rz("notification",n)??n;this._methods.claim(o,"setNotificationHandler"),super.setNotificationHandler.call(this,o,...r)});R(this,"removeRequestHandler",n=>{this._methods.release(n),super.removeRequestHandler(n)});R(this,"removeNotificationHandler",n=>{this._methods.release(n),super.removeNotificationHandler(n)});R(this,"replaceRequestHandler",(n,...o)=>{this._methods.replace(n),super.setRequestHandler.call(this,n,...o)});R(this,"eventSchemas",{toolinput:NE,toolinputpartial:jE,toolresult:JE,toolcancelled:AE,hostcontextchanged:HE});R(this,"_everHadListener",new Set);R(this,"_toolHandlersInitialized",!1);R(this,"_onteardown");R(this,"_oncalltool");R(this,"_onlisttools");R(this,"sendOpenLink",this.openLink);this._appInfo=n,this._appCapabilities=o,this.options=r,this._methods.replace("notifications/cancelled"),this._methods.replace("notifications/progress"),!r.allowUnsafeEval&&f.config({jitless:!0}),this.replaceRequestHandler("ping",i=>(console.log("Received ping:",i.params),{})),this.setEventHandler("hostcontextchanged",void 0)}_assertInitialized(n){if(this._initializedSent)return;let o=`[ext-apps] App.${n}() called before connect() completed the ui/initialize handshake. Await app.connect() before calling this method, or move data loading to an ontoolresult handler.`;if(this.options?.strict)throw Error(o);console.warn(`${o}. This will throw in a future release.`)}_assertHandlerTiming(n){if(!am.ONE_SHOT_EVENTS.has(n)||this._everHadListener.has(n)||(this._everHadListener.add(n),!this._initializedSent))return;let o=`[ext-apps] "${String(n)}" handler registered after connect() completed the ui/initialize handshake. The host may have already sent this notification. Register handlers before calling app.connect().`;if(this.options?.strict)throw Error(o);console.warn(o)}setEventHandler(n,o){o&&this._assertHandlerTiming(n),this._ensureEventSlot(n),this._events.setHandler(n,o)}addEventListener(n,o){this._assertHandlerTiming(n),this._ensureEventSlot(n),this._events.addEventListener(n,o)}removeEventListener(n,o){this._events.removeEventListener(n,o)}_ensureEventSlot(n){if(this._registeredEvents.has(n))return;let o=this.eventSchemas[n];if(!o)throw Error(`Unknown event: ${String(n)}`);this.setNotificationHandler(o.shape.method.value,{params:o.shape.params},r=>{let i=r;n==="hostcontextchanged"&&(this._hostContext={...this._hostContext,...i}),this._events.dispatch(n,i)}),this._registeredEvents.add(n)}getEventHandler(n){return this._events.getHandler(n)}warnIfRequestHandlerReplaced(n,o,r){o&&r&&console.warn(`[MCP Apps] ${n} handler replaced. Previous handler will no longer be called.`)}buildContext(n){return n}registerAppCapabilities(n){if(this.transport)throw Error("Cannot register capabilities after transport is established");this._appCapabilities=GE(this._appCapabilities,n)}registerTool(n,o,r){if(this._registeredTools[n])throw Error(`Tool ${n} is already registered`);let i=this,a=()=>{i._initializedSent&&i._appCapabilities.tools?.listChanged&&i.sendToolListChanged()},s=o.inputSchema!==void 0,c={title:o.title,description:o.description,inputSchema:o.inputSchema,outputSchema:o.outputSchema,annotations:o.annotations,_meta:o._meta,enabled:!0,enable(){this.enabled=!0,a()},disable(){this.enabled=!1,a()},update(l){Object.assign(this,l),a()},remove(){i._registeredTools[n]===c&&(delete i._registeredTools[n],a())},handler:async(l,d)=>{if(!c.enabled)throw Error(`Tool ${n} is disabled`);let m;if(s){let p=c.inputSchema,h=p?await Ez(p,l??{},`Invalid input for tool ${n}: `):l??{};m=await r(h,d)}else m=await r(d);return c.outputSchema&&!m.isError&&(m.structuredContent=await Ez(c.outputSchema,m.structuredContent,`Invalid output for tool ${n}: `)),m}};return this._registeredTools[n]=c,!this._appCapabilities.tools&&!this.transport&&this.registerAppCapabilities({tools:{listChanged:!0}}),this.ensureToolHandlersInitialized(),a(),c}ensureToolHandlersInitialized(){this._toolHandlersInitialized||(this._toolHandlersInitialized=!0,this.oncalltool=async(n,o)=>{let r=this._registeredTools[n.name];if(!r)throw Error(`Tool ${n.name} not found`);return r.handler(n.arguments,o)},this.onlisttools=async(n,o)=>({tools:await Promise.all(Object.entries(this._registeredTools).filter(([r,i])=>i.enabled).map(async([r,i])=>{let a={name:r,title:i.title,description:i.description,inputSchema:i.inputSchema?await Tz(i.inputSchema,"input"):{type:"object",properties:{}}};return i.outputSchema&&(a.outputSchema=await Tz(i.outputSchema,"output")),i.annotations&&(a.annotations=i.annotations),i._meta&&(a._meta=i._meta),a}))}))}async sendToolListChanged(n={}){this._assertInitialized("sendToolListChanged"),await this.notification({method:"notifications/tools/list_changed",params:n})}getHostCapabilities(){return this._hostCapabilities}getHostVersion(){return this._hostInfo}getHostContext(){return this._hostContext}get ontoolinput(){return this.getEventHandler("toolinput")}set ontoolinput(n){this.setEventHandler("toolinput",n)}get ontoolinputpartial(){return this.getEventHandler("toolinputpartial")}set ontoolinputpartial(n){this.setEventHandler("toolinputpartial",n)}get ontoolresult(){return this.getEventHandler("toolresult")}set ontoolresult(n){this.setEventHandler("toolresult",n)}get ontoolcancelled(){return this.getEventHandler("toolcancelled")}set ontoolcancelled(n){this.setEventHandler("toolcancelled",n)}get onhostcontextchanged(){return this.getEventHandler("hostcontextchanged")}set onhostcontextchanged(n){this.setEventHandler("hostcontextchanged",n)}get onteardown(){return this._onteardown}set onteardown(n){this.warnIfRequestHandlerReplaced("onteardown",this._onteardown,n),this._onteardown=n,this.replaceRequestHandler("ui/resource-teardown",{params:ME.shape.params,result:LE},(o,r)=>{if(!this._onteardown)throw Error("No onteardown handler set");return this._onteardown(o,r)})}get oncalltool(){return this._oncalltool}set oncalltool(n){this.warnIfRequestHandlerReplaced("oncalltool",this._oncalltool,n),this._oncalltool=n,this.replaceRequestHandler("tools/call",(o,r)=>{if(!this._oncalltool)throw Error("No oncalltool handler set");return this._oncalltool(o.params,r)})}get onlisttools(){return this._onlisttools}set onlisttools(n){this.warnIfRequestHandlerReplaced("onlisttools",this._onlisttools,n),this._onlisttools=n,this.replaceRequestHandler("tools/list",(o,r)=>{if(!this._onlisttools)throw Error("No onlisttools handler set");return this._onlisttools(o.params,r)})}assertCapabilityForMethod(n){switch(n){case"sampling/createMessage":if(!this._hostCapabilities?.sampling)throw Error(`Host does not support sampling (required for ${n})`);break}}assertRequestHandlerCapability(n){switch(n){case"tools/call":case"tools/list":if(!this._appCapabilities.tools)throw Error(`Client does not support tool capability (required for ${n})`);return;default:return}}assertNotificationCapability(n){}async callServerTool(n,o){if(this._assertInitialized("callServerTool"),typeof n=="string")throw Error(`callServerTool() expects an object as its first argument, but received a string ("${n}"). Did you mean: callServerTool({ name: "${n}", arguments: { ... } })?`);return await this.request({method:"tools/call",params:n},{onprogress:()=>{},resetTimeoutOnProgress:!0,...o})}async readServerResource(n,o){return this._assertInitialized("readServerResource"),await this.request({method:"resources/read",params:n},o)}async listServerResources(n,o){return this._assertInitialized("listServerResources"),await this.request({method:"resources/list",params:n},o)}async createSamplingMessage(n,o){return this._assertInitialized("createSamplingMessage"),await this.request({method:"sampling/createMessage",params:n},o)}sendMessage(n,o){return this._assertInitialized("sendMessage"),this.request({method:"ui/message",params:n},CE,o)}sendLog(n){return this.notification({method:"notifications/message",params:n})}updateModelContext(n,o){return this._assertInitialized("updateModelContext"),this.request({method:"ui/update-model-context",params:n},Ur,o)}openLink(n,o){return this._assertInitialized("openLink"),this.request({method:"ui/open-link",params:n},EE,o)}downloadFile(n,o){return this._assertInitialized("downloadFile"),this.request({method:"ui/download-file",params:n},OE,o)}requestTeardown(n={}){return this.notification({method:"ui/notifications/request-teardown",params:n})}requestDisplayMode(n,o){return this._assertInitialized("requestDisplayMode"),this.request({method:"ui/request-display-mode",params:n},ZE,o)}sendSizeChanged(n){return this.notification({method:"ui/notifications/size-changed",params:n})}setupSizeChangedNotifications(){let n=!1,o=0,r=0,i=()=>{n||(n=!0,requestAnimationFrame(()=>{n=!1;let s=document.documentElement,c=s.style.height;s.style.height="max-content";let l=Math.ceil(s.getBoundingClientRect().height);s.style.height=c;let d=Math.ceil(window.innerWidth);(d!==o||l!==r)&&(o=d,r=l,this.sendSizeChanged({width:d,height:l}))}))};i();let a=new ResizeObserver(i);return a.observe(document.documentElement),a.observe(document.body),()=>a.disconnect()}async connect(n=new r_(window.parent,window.parent),o){if(this.transport)throw Error("App is already connected. Call close() before connecting again.");this._initializedSent=!1;try{await super.connect(n);let r=await this.request({method:"ui/initialize",params:{appCapabilities:this._appCapabilities,appInfo:this._appInfo,protocolVersion:IE}},BE,o);if(r===void 0)throw Error(`Server sent invalid initialize result: ${r}`);this._hostCapabilities=r.hostCapabilities,this._hostInfo=r.hostInfo,this._hostContext=r.hostContext,await this.notification({method:"ui/notifications/initialized"}),this._initializedSent=!0,this.options?.autoResize&&this.setupSizeChangedNotifications()}catch(r){throw this.close(),r}}};R(am,"ONE_SHOT_EVENTS",new Set(["toolinput","toolinputpartial","toolresult","toolcancelled"]));var om=am;var Le=new om({name:"OpenCode Warband",version:"0.8.5"},{}),K={snapshot:null,models:[],activeModel:"",modelsLoading:!1,updateInfo:null,updateDismissed:!1,filterCwd:"",expandedOutputs:new Set,collapsedOutputs:new Set,autoRefresh:!0,canMessage:!1,busyIds:new Set,lastError:null};function he(e){return String(e??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}function WE(e){if(typeof e!="number"||e<0)return"-";let t=Math.floor(e/1e3);return t<60?`${t}s`:`${Math.floor(t/60)}m ${t%60}s`}function YE(e,t){let n=String(e||"").replace(/\\/g,"/").replace(/\/+$/,""),o=String(t||"").replace(/\\/g,"/"),r=/^[a-zA-Z]:\/|^\//.test(o)?o:`${n}/${o}`;return r.startsWith("/")?`file://${r}`:`file:///${r}`}function XE(){let e=K.activeModel||"",t=new Set(K.models);e&&t.add(e);let n=new Map;for(let r of[...t].sort((i,a)=>i.localeCompare(a))){let i=r.indexOf("/"),a=i>0?r.slice(0,i):"other";n.has(a)||n.set(a,[]),n.get(a).push(r)}let o=`<option value="" ${e===""?"selected":""}>(opencode-default)</option>`;for(let[r,i]of n.entries()){o+=`<optgroup label="${he(r)}">`;for(let a of i)o+=`<option value="${he(a)}" ${a===e?"selected":""}>${he(a)}</option>`;o+="</optgroup>"}return o}function Cz(e){return String(e||"").replace(/\\/g,"/").replace(/\/+$/,"").toLowerCase()}function QE(e){let t=String(e||"").replace(/\\/g,"/").replace(/\/+$/,"");if(!t)return"(unknown)";let n=t.split("/");return n[n.length-1]||t}function eO(e){let t=new Map;for(let r of e){let i=Cz(r.cwd);if(!i)continue;let a=t.get(i);a?a.count++:t.set(i,{key:i,label:QE(r.cwd),full:r.cwd,count:1})}let n=K.filterCwd||"",o=`<option value="" ${n===""?"selected":""}>All projects (${e.length})</option>`;for(let r of[...t.values()].sort((i,a)=>a.count-i.count||i.label.localeCompare(a.label)))o+=`<option value="${he(r.key)}" title="${he(r.full)}" ${r.key===n?"selected":""}>${he(r.label)} (${r.count})</option>`;return o}function We(){let e=document.getElementById("app");if(!e)return;let t=K.snapshot,n=t?.jobs||[],o=K.filterCwd?n.filter(i=>Cz(i.cwd)===K.filterCwd):n,r={total:o.length,running:o.filter(i=>i.state==="running").length,done:o.filter(i=>i.state==="done").length,error:o.filter(i=>i.state==="error").length,cancelled:o.filter(i=>i.state==="cancelled").length};e.innerHTML=`
+container holding the app. Specify either width or maxWidth, and either height or maxHeight.`),locale:f.string().optional().describe("User's language and region preference in BCP 47 format."),timeZone:f.string().optional().describe("User's timezone in IANA format."),userAgent:f.string().optional().describe("Host application identifier."),platform:f.union([f.literal("web"),f.literal("desktop"),f.literal("mobile")]).optional().describe("Platform type for responsive design decisions."),deviceCapabilities:f.object({touch:f.boolean().optional().describe("Whether the device supports touch input."),hover:f.boolean().optional().describe("Whether the device supports hover interactions.")}).optional().describe("Device input capabilities."),safeAreaInsets:f.object({top:f.number().describe("Top safe area inset in pixels."),right:f.number().describe("Right safe area inset in pixels."),bottom:f.number().describe("Bottom safe area inset in pixels."),left:f.number().describe("Left safe area inset in pixels.")}).optional().describe("Mobile safe area boundaries in pixels.")}).passthrough(),HE=f.object({method:f.literal("ui/notifications/host-context-changed"),params:Oz.describe("Partial context update containing only changed fields.")}),tU=f.object({method:f.literal("ui/update-model-context"),params:f.object({content:f.array(Yt).optional().describe("Context content blocks (text, image, etc.)."),structuredContent:f.record(f.string(),f.unknown().describe("Structured content for machine-readable context data.")).optional().describe("Structured content for machine-readable context data.")})}),rU=f.object({method:f.literal("ui/initialize"),params:f.object({appInfo:Gt.describe("App identification (name and version)."),appCapabilities:VE.describe("Features and capabilities this app provides."),protocolVersion:f.string().describe("Protocol version this app supports.")})}),BE=f.object({protocolVersion:f.string().describe('Negotiated protocol version string (e.g., "2025-11-21").'),hostInfo:Gt.describe("Host application identification and version."),hostCapabilities:qE.describe("Features and capabilities provided by the host."),hostContext:Oz.describe("Rich context about the host environment.")}).passthrough(),KE={target:"draft-2020-12"};async function Tz(e,t){let n=e["~standard"];if(n.jsonSchema)return n.jsonSchema[t](KE);throw Error(`Schema (vendor: ${n.vendor}) does not implement Standard JSON Schema (~standard.jsonSchema). Use a library that does (zod v4, ArkType, Valibot) or wrap your schema accordingly.`)}async function Ez(e,t,n=""){let o=await e["~standard"].validate(t);if(o.issues){let r=o.issues.map(i=>{let a=i.path?.map(s=>typeof s=="object"?s.key:s).join(".");return a?`${a}: ${i.message}`:i.message}).join("; ");throw Error(n+r)}return o.value}function o_(e){let t=document.documentElement;t.setAttribute("data-theme",e),t.style.colorScheme=e}function a_(e,t=document.documentElement){for(let[n,o]of Object.entries(e))o!==void 0&&t.style.setProperty(n,o)}function GE(e,t){let n={...e,...t};return t.experimental!==void 0&&(n.experimental={...e.experimental,...t.experimental}),t.tools!==void 0&&(n.tools={...e.tools,...t.tools}),n}var am=class am extends Wc{constructor(n,o={},r={autoResize:!0}){super(r);R(this,"_appInfo");R(this,"_appCapabilities");R(this,"options");R(this,"_hostCapabilities");R(this,"_hostInfo");R(this,"_hostContext");R(this,"_registeredTools",{});R(this,"_initializedSent",!1);R(this,"_registeredEvents",new Set);R(this,"_events",new e_);R(this,"_methods",new t_);R(this,"setRequestHandler",(...n)=>{let[o,...r]=Rz("request",n)??n;this._methods.claim(o,"setRequestHandler"),super.setRequestHandler.call(this,o,...r)});R(this,"setNotificationHandler",(...n)=>{let[o,...r]=Rz("notification",n)??n;this._methods.claim(o,"setNotificationHandler"),super.setNotificationHandler.call(this,o,...r)});R(this,"removeRequestHandler",n=>{this._methods.release(n),super.removeRequestHandler(n)});R(this,"removeNotificationHandler",n=>{this._methods.release(n),super.removeNotificationHandler(n)});R(this,"replaceRequestHandler",(n,...o)=>{this._methods.replace(n),super.setRequestHandler.call(this,n,...o)});R(this,"eventSchemas",{toolinput:NE,toolinputpartial:jE,toolresult:JE,toolcancelled:AE,hostcontextchanged:HE});R(this,"_everHadListener",new Set);R(this,"_toolHandlersInitialized",!1);R(this,"_onteardown");R(this,"_oncalltool");R(this,"_onlisttools");R(this,"sendOpenLink",this.openLink);this._appInfo=n,this._appCapabilities=o,this.options=r,this._methods.replace("notifications/cancelled"),this._methods.replace("notifications/progress"),!r.allowUnsafeEval&&f.config({jitless:!0}),this.replaceRequestHandler("ping",i=>(console.log("Received ping:",i.params),{})),this.setEventHandler("hostcontextchanged",void 0)}_assertInitialized(n){if(this._initializedSent)return;let o=`[ext-apps] App.${n}() called before connect() completed the ui/initialize handshake. Await app.connect() before calling this method, or move data loading to an ontoolresult handler.`;if(this.options?.strict)throw Error(o);console.warn(`${o}. This will throw in a future release.`)}_assertHandlerTiming(n){if(!am.ONE_SHOT_EVENTS.has(n)||this._everHadListener.has(n)||(this._everHadListener.add(n),!this._initializedSent))return;let o=`[ext-apps] "${String(n)}" handler registered after connect() completed the ui/initialize handshake. The host may have already sent this notification. Register handlers before calling app.connect().`;if(this.options?.strict)throw Error(o);console.warn(o)}setEventHandler(n,o){o&&this._assertHandlerTiming(n),this._ensureEventSlot(n),this._events.setHandler(n,o)}addEventListener(n,o){this._assertHandlerTiming(n),this._ensureEventSlot(n),this._events.addEventListener(n,o)}removeEventListener(n,o){this._events.removeEventListener(n,o)}_ensureEventSlot(n){if(this._registeredEvents.has(n))return;let o=this.eventSchemas[n];if(!o)throw Error(`Unknown event: ${String(n)}`);this.setNotificationHandler(o.shape.method.value,{params:o.shape.params},r=>{let i=r;n==="hostcontextchanged"&&(this._hostContext={...this._hostContext,...i}),this._events.dispatch(n,i)}),this._registeredEvents.add(n)}getEventHandler(n){return this._events.getHandler(n)}warnIfRequestHandlerReplaced(n,o,r){o&&r&&console.warn(`[MCP Apps] ${n} handler replaced. Previous handler will no longer be called.`)}buildContext(n){return n}registerAppCapabilities(n){if(this.transport)throw Error("Cannot register capabilities after transport is established");this._appCapabilities=GE(this._appCapabilities,n)}registerTool(n,o,r){if(this._registeredTools[n])throw Error(`Tool ${n} is already registered`);let i=this,a=()=>{i._initializedSent&&i._appCapabilities.tools?.listChanged&&i.sendToolListChanged()},s=o.inputSchema!==void 0,c={title:o.title,description:o.description,inputSchema:o.inputSchema,outputSchema:o.outputSchema,annotations:o.annotations,_meta:o._meta,enabled:!0,enable(){this.enabled=!0,a()},disable(){this.enabled=!1,a()},update(l){Object.assign(this,l),a()},remove(){i._registeredTools[n]===c&&(delete i._registeredTools[n],a())},handler:async(l,d)=>{if(!c.enabled)throw Error(`Tool ${n} is disabled`);let m;if(s){let p=c.inputSchema,h=p?await Ez(p,l??{},`Invalid input for tool ${n}: `):l??{};m=await r(h,d)}else m=await r(d);return c.outputSchema&&!m.isError&&(m.structuredContent=await Ez(c.outputSchema,m.structuredContent,`Invalid output for tool ${n}: `)),m}};return this._registeredTools[n]=c,!this._appCapabilities.tools&&!this.transport&&this.registerAppCapabilities({tools:{listChanged:!0}}),this.ensureToolHandlersInitialized(),a(),c}ensureToolHandlersInitialized(){this._toolHandlersInitialized||(this._toolHandlersInitialized=!0,this.oncalltool=async(n,o)=>{let r=this._registeredTools[n.name];if(!r)throw Error(`Tool ${n.name} not found`);return r.handler(n.arguments,o)},this.onlisttools=async(n,o)=>({tools:await Promise.all(Object.entries(this._registeredTools).filter(([r,i])=>i.enabled).map(async([r,i])=>{let a={name:r,title:i.title,description:i.description,inputSchema:i.inputSchema?await Tz(i.inputSchema,"input"):{type:"object",properties:{}}};return i.outputSchema&&(a.outputSchema=await Tz(i.outputSchema,"output")),i.annotations&&(a.annotations=i.annotations),i._meta&&(a._meta=i._meta),a}))}))}async sendToolListChanged(n={}){this._assertInitialized("sendToolListChanged"),await this.notification({method:"notifications/tools/list_changed",params:n})}getHostCapabilities(){return this._hostCapabilities}getHostVersion(){return this._hostInfo}getHostContext(){return this._hostContext}get ontoolinput(){return this.getEventHandler("toolinput")}set ontoolinput(n){this.setEventHandler("toolinput",n)}get ontoolinputpartial(){return this.getEventHandler("toolinputpartial")}set ontoolinputpartial(n){this.setEventHandler("toolinputpartial",n)}get ontoolresult(){return this.getEventHandler("toolresult")}set ontoolresult(n){this.setEventHandler("toolresult",n)}get ontoolcancelled(){return this.getEventHandler("toolcancelled")}set ontoolcancelled(n){this.setEventHandler("toolcancelled",n)}get onhostcontextchanged(){return this.getEventHandler("hostcontextchanged")}set onhostcontextchanged(n){this.setEventHandler("hostcontextchanged",n)}get onteardown(){return this._onteardown}set onteardown(n){this.warnIfRequestHandlerReplaced("onteardown",this._onteardown,n),this._onteardown=n,this.replaceRequestHandler("ui/resource-teardown",{params:ME.shape.params,result:LE},(o,r)=>{if(!this._onteardown)throw Error("No onteardown handler set");return this._onteardown(o,r)})}get oncalltool(){return this._oncalltool}set oncalltool(n){this.warnIfRequestHandlerReplaced("oncalltool",this._oncalltool,n),this._oncalltool=n,this.replaceRequestHandler("tools/call",(o,r)=>{if(!this._oncalltool)throw Error("No oncalltool handler set");return this._oncalltool(o.params,r)})}get onlisttools(){return this._onlisttools}set onlisttools(n){this.warnIfRequestHandlerReplaced("onlisttools",this._onlisttools,n),this._onlisttools=n,this.replaceRequestHandler("tools/list",(o,r)=>{if(!this._onlisttools)throw Error("No onlisttools handler set");return this._onlisttools(o.params,r)})}assertCapabilityForMethod(n){switch(n){case"sampling/createMessage":if(!this._hostCapabilities?.sampling)throw Error(`Host does not support sampling (required for ${n})`);break}}assertRequestHandlerCapability(n){switch(n){case"tools/call":case"tools/list":if(!this._appCapabilities.tools)throw Error(`Client does not support tool capability (required for ${n})`);return;default:return}}assertNotificationCapability(n){}async callServerTool(n,o){if(this._assertInitialized("callServerTool"),typeof n=="string")throw Error(`callServerTool() expects an object as its first argument, but received a string ("${n}"). Did you mean: callServerTool({ name: "${n}", arguments: { ... } })?`);return await this.request({method:"tools/call",params:n},{onprogress:()=>{},resetTimeoutOnProgress:!0,...o})}async readServerResource(n,o){return this._assertInitialized("readServerResource"),await this.request({method:"resources/read",params:n},o)}async listServerResources(n,o){return this._assertInitialized("listServerResources"),await this.request({method:"resources/list",params:n},o)}async createSamplingMessage(n,o){return this._assertInitialized("createSamplingMessage"),await this.request({method:"sampling/createMessage",params:n},o)}sendMessage(n,o){return this._assertInitialized("sendMessage"),this.request({method:"ui/message",params:n},CE,o)}sendLog(n){return this.notification({method:"notifications/message",params:n})}updateModelContext(n,o){return this._assertInitialized("updateModelContext"),this.request({method:"ui/update-model-context",params:n},Ur,o)}openLink(n,o){return this._assertInitialized("openLink"),this.request({method:"ui/open-link",params:n},EE,o)}downloadFile(n,o){return this._assertInitialized("downloadFile"),this.request({method:"ui/download-file",params:n},OE,o)}requestTeardown(n={}){return this.notification({method:"ui/notifications/request-teardown",params:n})}requestDisplayMode(n,o){return this._assertInitialized("requestDisplayMode"),this.request({method:"ui/request-display-mode",params:n},ZE,o)}sendSizeChanged(n){return this.notification({method:"ui/notifications/size-changed",params:n})}setupSizeChangedNotifications(){let n=!1,o=0,r=0,i=()=>{n||(n=!0,requestAnimationFrame(()=>{n=!1;let s=document.documentElement,c=s.style.height;s.style.height="max-content";let l=Math.ceil(s.getBoundingClientRect().height);s.style.height=c;let d=Math.ceil(window.innerWidth);(d!==o||l!==r)&&(o=d,r=l,this.sendSizeChanged({width:d,height:l}))}))};i();let a=new ResizeObserver(i);return a.observe(document.documentElement),a.observe(document.body),()=>a.disconnect()}async connect(n=new r_(window.parent,window.parent),o){if(this.transport)throw Error("App is already connected. Call close() before connecting again.");this._initializedSent=!1;try{await super.connect(n);let r=await this.request({method:"ui/initialize",params:{appCapabilities:this._appCapabilities,appInfo:this._appInfo,protocolVersion:IE}},BE,o);if(r===void 0)throw Error(`Server sent invalid initialize result: ${r}`);this._hostCapabilities=r.hostCapabilities,this._hostInfo=r.hostInfo,this._hostContext=r.hostContext,await this.notification({method:"ui/notifications/initialized"}),this._initializedSent=!0,this.options?.autoResize&&this.setupSizeChangedNotifications()}catch(r){throw this.close(),r}}};R(am,"ONE_SHOT_EVENTS",new Set(["toolinput","toolinputpartial","toolresult","toolcancelled"]));var om=am;
+var app = new om({ name: "OpenCode Warband", version: "0.9.0" }, {});
+
+var state = {
+  snapshot: null,
+  boundBoardId: "",
+  tab: "timeline",
+  selectedWorker: "",
+  models: [],
+  activeModel: "",
+  modelsLoading: false,
+  updateInfo: null,
+  updateDismissed: false,
+  expandedOutputs: new Set(),
+  collapsedOutputs: new Set(),
+  autoRefresh: true,
+  canMessage: false,
+  busyIds: new Set(),
+  composerText: "",
+  posting: false,
+  lastError: null,
+};
+
+function esc(v) {
+  return String(v ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function fmtDur(ms) {
+  if (typeof ms !== "number" || ms < 0) return "-";
+  var s = Math.floor(ms / 1000);
+  return s < 60 ? s + "s" : Math.floor(s / 60) + "m " + (s % 60) + "s";
+}
+
+function fmtTime(iso) {
+  if (!iso) return "";
+  try { return new Date(iso).toTimeString().slice(0, 8); } catch { return String(iso).slice(11, 19); }
+}
+
+// Encode a slash-separated path segment-by-segment so that names containing
+// "#", "?", "%" or spaces survive in a file:// URI. A leading Windows drive
+// letter ("C:") and all "/" separators are left intact.
+function encodePathSegments(p) {
+  return p.split("/").map(function(seg, i) {
+    if (i === 0 && /^[a-zA-Z]:$/.test(seg)) return seg;
+    return encodeURIComponent(seg);
+  }).join("/");
+}
+
+function toFileUri(cwd, rel) {
+  var p = String(rel || "").replace(/\\/g, "/");
+  var full = (/^[a-zA-Z]:\//.test(p) || p.charAt(0) === "/") ? p : (String(cwd || "").replace(/\\/g, "/").replace(/\/+$/, "") + "/" + p);
+  if (full.slice(0, 2) === "//") {
+    // UNC path: //server/share/... -> file://server/share/...
+    return "file://" + encodePathSegments(full.replace(/^\/+/, ""));
+  }
+  if (/^[a-zA-Z]:\//.test(full)) return "file:///" + encodePathSegments(full);
+  return "file://" + encodePathSegments(full);
+}
+
+function baseName(p) {
+  var s = String(p || "").replace(/\\/g, "/").replace(/\/+$/, "");
+  return s.split("/").pop() || s;
+}
+
+function parseResult(res) {
+  if (!res) return null;
+  if (res.structuredContent) return res.structuredContent;
+  var txt = res.content && res.content[0] && res.content[0].text;
+  if (!txt) return null;
+  try { return JSON.parse(txt); } catch { return null; }
+}
+
+function formatMessageHtml(text) {
+  var s = esc(text || "");
+  s = s.replace(/\[done\]/gi, '<span class="hl-done">[done]</span>');
+  s = s.replace(/(^|[\s([{"'`.,;:!?，。；：！？])@([a-zA-Z0-9][a-zA-Z0-9_-]{0,31})(?=$|[\s)\]}"'`.,;:!?，。；：！？/])/g, function(_, pre, name) {
+    var cls = name.toLowerCase() === "coordinator" ? "hl-mention hl-mention-coord" : "hl-mention";
+    return pre + '<span class="' + cls + '">@' + name + '</span>';
+  });
+  s = s.replace(/(^|[\s([{"'`.,;:!?，。；：！？])#(\d+)(?=$|[\s)\]}"'`.,;:!?，。；：！？])/g, function(_, pre, seq) {
+    return pre + '<button type="button" class="hl-ref" data-jump-seq="' + seq + '">#' + seq + '</button>';
+  });
+  return s;
+}
+
+function fromClass(from) {
+  if (from === "coordinator") return "from-coordinator";
+  if (from === "monitor") return "from-monitor";
+  if (from === "user") return "from-user";
+  if (from === "system") return "from-system";
+  return "from-worker";
+}
+
+function renderWorkerCard(w) {
+  var stCls = "st-" + (w.status || "idle");
+  var actions = Array.isArray(w.recent_actions) ? w.recent_actions : [];
+  var files = Array.isArray(w.files_modified) ? w.files_modified : [];
+  var git = w.git_summary;
+  var jid = w.current_job_id || w.name;
+  var isWorking = w.status === "working";
+  return `
+    <article class="card">
+      <div class="card-top">
+        <div class="card-title-row">
+          <span class="st ${stCls}">${esc(w.status)}</span>
+          <span class="job-name">@${esc(w.name)}</span>
+          ${w.role && w.role !== w.name ? `<span class="sub">${esc(w.role)}</span>` : ""}
+          ${w.model ? `<span class="tag-model">${esc(w.model)}</span>` : ""}
+          ${w.worktree ? '<span class="tag">worktree</span>' : ""}
+          ${w.pending_count ? `<span class="roster-q">+${w.pending_count} queued</span>` : ""}
+        </div>
+        <div class="card-meta">
+          ${w.current_job_id ? `<span>${esc(w.current_job_id)}</span>` : ""}
+          <span>${fmtDur(w.duration_ms)}</span>
+          <span>${w.steps || 0} steps · ${w.tool_calls || 0} tools</span>
+          ${w.hops ? `<span>${w.hops} hops</span>` : ""}
+          ${w.cost_usd ? `<span>$${w.cost_usd}</span>` : ""}
+        </div>
+      </div>
+
+      ${actions.length ? `
+        <div class="sec">
+          <div class="sec-lbl">Recent actions</div>
+          <div class="mono-list">${actions.map(function(a){ return "<div>" + esc(a) + "</div>"; }).join("")}</div>
+        </div>
+      ` : ""}
+
+      ${files.length ? `
+        <div class="sec">
+          <div class="sec-lbl">Files touched</div>
+          <div class="chips">
+            ${files.map(function(f){ return '<button class="chip" data-open-file="' + esc(toFileUri(w.cwd, f)) + '" title="Open in side pane">' + esc(f) + '</button>'; }).join("")}
+          </div>
+        </div>
+      ` : ""}
+
+      ${git ? `
+        <div class="sec">
+          <div class="sec-lbl">Git (${esc(git.branch)} · ${git.clean ? "clean" : "modified"})</div>
+          ${git.diff_stat || git.status ? `<pre class="pre">${esc(git.diff_stat || git.status)}</pre>` : ""}
+        </div>
+      ` : ""}
+
+      ${w.error ? `<div class="err-box">${esc(w.error)}</div>` : ""}
+
+      ${w.output ? `
+        <details class="sec" data-output-details="${esc(jid)}" ${state.expandedOutputs.has(jid) || (isWorking && !state.collapsedOutputs.has(jid)) ? "open" : ""}>
+          <summary class="sec-lbl clickable">Output tail (${w.output_chars || w.output.length} chars)</summary>
+          <pre class="pre">${esc(w.output)}</pre>
+        </details>
+      ` : ""}
+
+      <div class="card-foot">
+        ${w.current_job_id && (isWorking || w.session_id) ? `
+          <form class="steer-form" data-steer-form="${esc(w.current_job_id)}">
+            <input class="steer-input" type="text" placeholder="${isWorking ? "Steer running worker..." : "Follow up in session..."}" />
+            <button class="btn" type="submit" ${state.busyIds.has(w.current_job_id) ? "disabled" : ""}>Steer</button>
+          </form>
+        ` : ""}
+        ${isWorking && w.current_job_id ? `<button class="btn btn-danger" data-cancel="${esc(w.current_job_id)}" ${state.busyIds.has(w.current_job_id) ? "disabled" : ""}>Cancel</button>` : ""}
+        ${state.canMessage ? `<button class="btn" data-send-worker="${esc(w.name)}">Send to Chat</button>` : ""}
+      </div>
+    </article>
+  `;
+}
+
+function render() {
+  var root = document.getElementById("app");
+  if (!root) return;
+  var snap = state.snapshot;
+  var boards = (snap && Array.isArray(snap.boards)) ? snap.boards : [];
+  var board = snap && snap.board ? snap.board : null;
+  var workers = board && Array.isArray(board.workers) ? board.workers : [];
+  var messages = board && Array.isArray(board.messages) ? board.messages : [];
+  var counts = board && board.counts ? board.counts : { total: 0, working: 0, waiting: 0, done: 0, error: 0 };
+  var mon = board && board.monitor ? board.monitor : null;
+
+  var updHtml = (state.updateInfo && state.updateInfo.has_update && !state.updateDismissed) ? `
+    <span class="upd-wrap">
+      <button class="upd-pill" id="btn-update" title="Update to v${esc(state.updateInfo.latest)}">v${esc(state.updateInfo.latest)} available</button>
+      <button class="upd-x" id="btn-update-dismiss" title="Dismiss">&times;</button>
+    </span>
+  ` : "";
+
+  var modelOpts = ['<option value="">opencode-default</option>'].concat(
+    state.models.map(function(m) {
+      return '<option value="' + esc(m) + '"' + (m === state.activeModel ? " selected" : "") + ">" + esc(m) + "</option>";
+    })
+  ).join("");
+
+  var boardOpts = boards.map(function(b) {
+    var sel = (board && b.board_id === board.board_id) ? " selected" : "";
+    var badge = b.working_count > 0 ? (" (" + b.working_count + " active)") : (" [" + b.status + "]");
+    return '<option value="' + esc(b.board_id) + '"' + sel + ">" + esc(b.title) + badge + "</option>";
+  }).join("");
+
+  var selectedWorkerObj = state.selectedWorker
+    ? workers.find(function(w) { return w.name === state.selectedWorker; })
+    : null;
+
+  var nonMonWorkers = workers.filter(function(w) { return w.name !== "monitor"; });
+
+  root.innerHTML = `
     <div class="shell">
       <header class="hdr">
         <div class="brand">
@@ -235,119 +553,399 @@ container holding the app. Specify either width or maxWidth, and either height o
             <path d="M46 84 L41 70 L52 82 Z" fill="#FEF9C3" stroke="#14532D" stroke-width="2.5"/>
             <path d="M82 84 L87 70 L76 82 Z" fill="#FEF9C3" stroke="#14532D" stroke-width="2.5"/>
           </svg>
-          <div>
-            <div class="title">
-              OpenCode Warband
-              ${K.updateInfo?.has_update&&!K.updateDismissed?`
-                <span class="upd-wrap">
-                  <button class="upd-pill" id="btn-update" title="Update available: v${he(K.updateInfo.latest)}">\u2191 v${he(K.updateInfo.latest)}</button>
-                  <button class="upd-x" id="btn-update-dismiss" title="Dismiss">\xD7</button>
-                </span>
-              `:""}
-            </div>
-            <div class="sub">${he(t?.bridge?.default_model||"opencode-default")} \xB7 v${he(t?.bridge?.version||"0.8.5")}</div>
+          <div style="min-width:0">
+            <div class="title">OpenCode Warband ${updHtml}</div>
+            <div class="sub">v${esc(snap && snap.bridge && snap.bridge.version || "0.9.0")} · ${board ? esc(board.board_id) : "No active board"}</div>
           </div>
         </div>
         <div class="hdr-actions">
-          <button class="btn" id="btn-auto" title="Toggle auto-refresh">${K.autoRefresh?"Live: ON":"Live: OFF"}</button>
-          <button class="btn" id="btn-clear" title="Clear finished jobs from view">Clear</button>
-          <button class="btn" id="btn-refresh">Refresh</button>
+          <button class="btn" id="btn-auto" title="Toggle auto-refresh">${state.autoRefresh ? "Auto: ON" : "Auto: OFF"}</button>
+          <button class="btn" id="btn-refresh" title="Refresh now">&#8635;</button>
         </div>
       </header>
 
-      <div class="model-bar">
-        <label class="model-lbl" for="model-select">Worker Model</label>
-        <select class="model-select" id="model-select" ${K.modelsLoading?"disabled":""}>
-          ${XE()}
+      <div class="bar-row">
+        <span class="bar-lbl">Board</span>
+        <select class="sel" id="board-select" ${boards.length === 0 ? "disabled" : ""}>
+          ${boards.length ? boardOpts : '<option value="">No boards yet</option>'}
         </select>
-        <button class="btn" id="btn-models-refresh" title="Reload available OpenCode models" ${K.modelsLoading?"disabled":""}>\u21BB</button>
+        <span class="bar-lbl">Model</span>
+        <select class="sel" id="model-select" style="max-width:44%">${modelOpts}</select>
+        <button class="btn" id="btn-models-refresh" ${state.modelsLoading ? "disabled" : ""} title="Refresh OpenCode models">&#8635;</button>
       </div>
 
-      <div class="stats">
-        <span class="pill pill-run">Running: ${r.running}</span>
-        <span class="pill pill-done">Done: ${r.done}</span>
-        ${r.error?`<span class="pill pill-err">Error: ${r.error}</span>`:""}
-        ${r.cancelled?`<span class="pill pill-muted">Cancelled: ${r.cancelled}</span>`:""}
-        <select class="model-select" id="project-filter" title="Filter workers by workspace/project" style="margin-left:auto;max-width:190px;padding:2px 6px;font-size:11px;">
-          ${eO(n)}
-        </select>
-      </div>
+      ${state.lastError ? `<div class="banner-err">${esc(state.lastError)}</div>` : ""}
 
-      ${K.lastError?`<div class="banner-err">${he(K.lastError)}</div>`:""}
-
-      <main class="list">
-        ${o.length===0?`
-          <div class="empty">
-            <div class="empty-title">No Mekboyz deployed yet</div>
-            <div class="empty-sub">Delegate a coding task to <code>opencode-worker</code> to monitor live progress, git diffs, and logs here.</div>
+      ${!board ? `
+        <div class="empty">
+          <div class="empty-title">No Warband Board Active</div>
+          <div class="empty-sub">Start a multi-agent session with <code>/warband</code> or call <code>board_create</code> to launch a shared board and timeline.</div>
+        </div>
+      ` : `
+        <section class="board-banner">
+          <div class="board-banner-top">
+            <div class="board-name">
+              <span>${esc(board.title)}</span>
+              <span class="pill ${board.status === "active" ? "pill-run" : (board.status === "done" ? "pill-done" : "pill-muted")}">${esc(board.status)}</span>
+            </div>
+            <div class="board-meta">
+              <span class="pill pill-run">${counts.working} working</span>
+              <span class="pill pill-wait">${counts.waiting} waiting</span>
+              <span class="pill pill-done">${counts.done} done</span>
+              ${counts.error ? `<span class="pill pill-err">${counts.error} error</span>` : ""}
+            </div>
           </div>
-        `:o.map(i=>tO(i)).join("")}
-      </main>
+          ${board.goal ? `<div class="board-goal">${esc(board.goal)}</div>` : ""}
+          <div class="board-meta">
+            <span>${esc(baseName(board.cwd))}</span>
+            <span>· hops ${board.total_hops || 0}/${board.max_hops || 6}</span>
+            ${mon && mon.enabled ? `<span class="pill pill-mon">monitor: ${esc(mon.state || "watching")}${mon.checks ? " (" + mon.checks + ")" : ""}</span>` : ""}
+          </div>
+        </section>
+
+        ${workers.length ? `
+          <div class="roster-strip">
+            ${workers.map(function(w) {
+              var activeCls = state.selectedWorker === w.name ? " active" : "";
+              return '<button type="button" class="roster-chip' + activeCls + '" data-select-worker="' + esc(w.name) + '">' +
+                '<span class="dot dot-' + esc(w.status || "idle") + '"></span>' +
+                '<strong>@' + esc(w.name) + '</strong>' +
+                (w.model ? '<span class="roster-model">' + esc(w.model.split("/").pop()) + '</span>' : '') +
+                (w.pending_count ? '<span class="roster-q">+' + w.pending_count + '</span>' : '') +
+              '</button>';
+            }).join("")}
+          </div>
+        ` : ""}
+
+        <nav class="tabs">
+          <button type="button" class="tab ${state.tab === "timeline" ? "active" : ""}" data-tab="timeline">Timeline (${messages.length})</button>
+          <button type="button" class="tab ${state.tab === "workers" ? "active" : ""}" data-tab="workers">Workers (${workers.length})</button>
+        </nav>
+
+        <main class="scroll-pane" id="scroll-pane">
+          ${state.tab === "timeline" ? `
+            ${selectedWorkerObj ? `
+              <div style="display:flex;flex-direction:column;gap:4px">
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                  <span class="sec-lbl">Inspecting @${esc(selectedWorkerObj.name)}</span>
+                  <button class="btn" id="btn-close-inspector" style="padding:1px 7px;font-size:11px">Close</button>
+                </div>
+                ${renderWorkerCard(selectedWorkerObj)}
+              </div>
+            ` : ""}
+            ${messages.length === 0 ? `
+              <div class="empty">
+                <div class="empty-title">Waiting for first board post</div>
+                <div class="empty-sub">Worker briefs, @mention handoffs, and [done] milestones will appear here as a live timeline.</div>
+              </div>
+            ` : `
+              <div class="timeline">
+                ${messages.map(function(m) {
+                  var k = m.kind || "message";
+                  var mseq = Number(m.seq) || 0;
+                  var kb = k !== "message" ? '<span class="kind-badge kb-' + esc(k) + '">' + esc(k) + '</span>' : "";
+                  return '<article class="tl-item kind-' + esc(k) + '" id="msg-' + mseq + '">' +
+                    '<div class="tl-head">' +
+                      '<span class="seq-tag">#' + mseq + '</span>' +
+                      '<span class="from-pill ' + fromClass(m.from) + '">@' + esc(m.from) + '</span>' +
+                      kb +
+                      '<span class="tl-time">' + esc(fmtTime(m.ts)) + '</span>' +
+                    '</div>' +
+                    '<div class="tl-body">' + formatMessageHtml(m.text) + '</div>' +
+                  '</article>';
+                }).join("")}
+              </div>
+            `}
+          ` : `
+            ${workers.length === 0 ? `
+              <div class="empty">
+                <div class="empty-title">No workers registered yet</div>
+                <div class="empty-sub">Dispatch workers with <code>delegate_task({ board_id, worker_name, ... })</code>.</div>
+              </div>
+            ` : workers.map(renderWorkerCard).join("")}
+          `}
+        </main>
+
+        ${state.tab === "timeline" && board.status === "active" ? `
+          <div class="composer">
+            ${nonMonWorkers.length ? `
+              <div class="quick-mentions">
+                ${nonMonWorkers.map(function(w) {
+                  return '<button type="button" class="qm-btn" data-insert-mention="@' + esc(w.name) + ' ">@' + esc(w.name) + '</button>';
+                }).join("")}
+                <button type="button" class="qm-btn" data-insert-mention="@all ">@all</button>
+              </div>
+            ` : ""}
+            <form class="composer-form" id="composer-form">
+              <input class="steer-input" id="composer-input" type="text" placeholder="Post to board (e.g. @verifier check #4)..." value="${esc(state.composerText)}" ${state.posting ? "disabled" : ""} />
+              <button class="btn btn-primary" type="submit" ${state.posting ? "disabled" : ""}>Post</button>
+            </form>
+          </div>
+        ` : ""}
+      `}
     </div>
-  `,document.getElementById("btn-refresh")?.addEventListener("click",()=>An()),document.getElementById("project-filter")?.addEventListener("change",i=>{K.filterCwd=i.target.value,We()}),document.getElementById("btn-update-dismiss")?.addEventListener("click",()=>{K.updateDismissed=!0,We()}),document.getElementById("btn-update")?.addEventListener("click",async()=>{let i=K.updateInfo;if(i){if(K.canMessage)try{await Le.sendMessage({role:"user",content:[{type:"text",text:"/warband-update"}]});return}catch{}try{await Le.openLink({url:i.url})}catch{}}}),document.getElementById("btn-models-refresh")?.addEventListener("click",()=>Nz(!0)),document.getElementById("model-select")?.addEventListener("change",async i=>{let a=i.target.value;K.activeModel=a;try{await Le.callServerTool({name:"set_model",arguments:{model:a}}),await An()}catch(s){K.lastError=String(s?.message||s),We()}}),document.getElementById("btn-clear")?.addEventListener("click",async()=>{try{await Le.callServerTool({name:"clear_history",arguments:{}}),await An()}catch(i){K.lastError=String(i?.message||i),We()}}),document.getElementById("btn-auto")?.addEventListener("click",()=>{K.autoRefresh=!K.autoRefresh,We()}),e.querySelectorAll("[data-steer-form]").forEach(i=>{i.addEventListener("submit",async a=>{a.preventDefault();let s=i.getAttribute("data-steer-form"),l=i.querySelector("input")?.value?.trim();if(!(!s||!l||K.busyIds.has(s))){K.busyIds.add(s),We();try{await Le.callServerTool({name:"task_steer",arguments:{job_id:s,instruction:l,mode:"background"}})}catch(d){K.lastError=String(d?.message||d)}finally{K.busyIds.delete(s),await An()}}})}),e.querySelectorAll("[data-cancel]").forEach(i=>{i.addEventListener("click",async()=>{let a=i.getAttribute("data-cancel");if(!(!a||K.busyIds.has(a))){K.busyIds.add(a),We();try{await Le.callServerTool({name:"task_cancel",arguments:{job_id:a}})}catch(s){K.lastError=String(s?.message||s)}finally{K.busyIds.delete(a),await An()}}})}),e.querySelectorAll("[data-send]").forEach(i=>{i.addEventListener("click",async()=>{let a=i.getAttribute("data-send"),s=o.find(l=>l.job_id===a);if(!s||!K.canMessage)return;let c=[`OpenCode worker ${s.title||s.job_id} (${s.state}, exit=${s.exit_code??"running"}):`,s.git_summary?.status?`Git status:
-${s.git_summary.status}`:"",s.error?`Error: ${s.error}`:"",s.output?`Output tail:
-${s.output.slice(-600)}`:""].filter(Boolean).join(`
+  `;
 
-`);try{await Le.sendMessage({role:"user",content:[{type:"text",text:c}]})}catch(l){K.lastError=String(l?.message||l),We()}})}),e.querySelectorAll("[data-output-details]").forEach(i=>{i.addEventListener("toggle",()=>{let a=i.getAttribute("data-output-details");a&&(i.open?(K.expandedOutputs.add(a),K.collapsedOutputs.delete(a)):(K.expandedOutputs.delete(a),K.collapsedOutputs.add(a)))})}),e.querySelectorAll("[data-open-file]").forEach(i=>{i.addEventListener("click",async()=>{let a=i.getAttribute("data-open-file");if(a)try{await Le.request({method:"com.google.antigravity/toggle-aux-pane",params:{tabType:"fileView",uri:a}})}catch{}})})}function tO(e){let t=e.state==="running"?"st-run":e.state==="done"?"st-done":e.state==="error"?"st-err":"st-cancel",n=Array.isArray(e.recent_actions)?e.recent_actions:[],o=Array.isArray(e.files_modified)?e.files_modified:[],r=e.git_summary;return`
-    <article class="card">
-      <div class="card-top">
-        <div class="card-title-row">
-          <span class="st ${t}">${he(e.state)}</span>
-          <span class="job-name">${he(e.title||e.job_id)}</span>
-          ${e.worktree?'<span class="tag">worktree</span>':""}
-        </div>
-        <div class="card-meta">
-          <span>${he(e.job_id)}</span>
-          <span>${WE(e.duration_ms)}</span>
-          <span>${e.steps||0} steps \xB7 ${e.tool_calls||0} tools</span>
-          ${e.cost_usd?`<span>$${e.cost_usd}</span>`:""}
-        </div>
-      </div>
+  bindEvents(root, board, workers);
+}
 
-      ${n.length?`
-        <div class="sec">
-          <div class="sec-lbl">Recent actions</div>
-          <div class="mono-list">${n.map(i=>`<div>${he(i)}</div>`).join("")}</div>
-        </div>
-      `:""}
+function bindEvents(root, board, workers) {
+  var btnRefresh = document.getElementById("btn-refresh");
+  if (btnRefresh) btnRefresh.addEventListener("click", function() { refresh(); });
 
-      ${o.length?`
-        <div class="sec">
-          <div class="sec-lbl">Files touched</div>
-          <div class="chips">
-            ${o.map(i=>`<button class="chip" data-open-file="${he(YE(e.cwd,i))}" title="Open in side pane">${he(i)}</button>`).join("")}
-          </div>
-        </div>
-      `:""}
+  var btnAuto = document.getElementById("btn-auto");
+  if (btnAuto) btnAuto.addEventListener("click", function() { state.autoRefresh = !state.autoRefresh; render(); });
 
-      ${r?`
-        <div class="sec">
-          <div class="sec-lbl">Git (${he(r.branch)} \xB7 ${r.clean?"clean":"modified"})</div>
-          ${r.diff_stat||r.status?`<pre class="pre">${he(r.diff_stat||r.status)}</pre>`:""}
-        </div>
-      `:""}
+  var btnUpdDismiss = document.getElementById("btn-update-dismiss");
+  if (btnUpdDismiss) btnUpdDismiss.addEventListener("click", function() { state.updateDismissed = true; render(); });
 
-      ${e.error?`<div class="err-box">${he(e.error)}</div>`:""}
+  var btnUpd = document.getElementById("btn-update");
+  if (btnUpd) btnUpd.addEventListener("click", async function() {
+    var info = state.updateInfo;
+    if (!info) return;
+    if (state.canMessage) {
+      try { await app.sendMessage({ role: "user", content: [{ type: "text", text: "/warband-update" }] }); return; } catch {}
+    }
+    try { await app.openLink({ url: info.url }); } catch {}
+  });
 
-      ${e.output?`
-        <details class="sec" data-output-details="${he(e.job_id)}" ${K.expandedOutputs.has(e.job_id)||e.state==="running"&&!K.collapsedOutputs.has(e.job_id)?"open":""}>
-          <summary class="sec-lbl clickable">Output tail (${e.output_chars||e.output.length} chars)</summary>
-          <pre class="pre">${he(e.output)}</pre>
-        </details>
-      `:""}
+  var boardSel = document.getElementById("board-select");
+  if (boardSel) boardSel.addEventListener("change", async function(ev) {
+    state.boundBoardId = ev.target.value;
+    state.selectedWorker = "";
+    await refresh();
+  });
 
-      <div class="card-foot">
-        ${e.state==="running"||e.session_id?`
-          <form class="steer-form" data-steer-form="${he(e.job_id)}">
-            <input class="steer-input" type="text" placeholder="${e.state==="running"?"Steer running worker...":"Follow up in session..."}" />
-            <button class="btn" type="submit" ${K.busyIds.has(e.job_id)?"disabled":""}>Steer</button>
-          </form>
-        `:""}
-        ${e.state==="running"?`<button class="btn btn-danger" data-cancel="${he(e.job_id)}" ${K.busyIds.has(e.job_id)?"disabled":""}>Cancel</button>`:""}
-        ${K.canMessage?`<button class="btn" data-send="${he(e.job_id)}">Send to Chat</button>`:""}
-      </div>
-    </article>
-  `}async function rO(){try{let e=await Le.callServerTool({name:"check_update",arguments:{}}),t=e?.structuredContent||(e?.content?.[0]?.text?JSON.parse(e.content[0].text):null);t?.has_update&&(K.updateInfo=t,We())}catch{}}async function Nz(e=!1){K.modelsLoading=!0,We();try{let t=await Le.callServerTool({name:"list_models",arguments:{refresh:e}}),n=t?.structuredContent||(t?.content?.[0]?.text?JSON.parse(t.content[0].text):null);n?.ok&&(K.models=Array.isArray(n.models)?n.models:[],K.activeModel=n.active_model||"")}catch{}finally{K.modelsLoading=!1,We()}}async function An(){try{let e=await Le.callServerTool({name:"panel_snapshot",arguments:{output_chars:1600}}),t=e?.structuredContent||(e?.content?.[0]?.text?JSON.parse(e.content[0].text):null);if(t){K.snapshot=t;let n=t.bridge?.default_model;K.activeModel=n&&n!=="opencode-default"?n:"",K.lastError=null,We()}}catch(e){K.lastError=String(e?.message||e),We()}}Le.ontoolresult=e=>{let t=e?.structuredContent||(e?.content?.[0]?.text?JSON.parse(e.content[0].text):null);t&&(K.snapshot=t,We())};Le.onhostcontextchanged=e=>{e?.theme&&o_(e.theme),e?.styles?.variables&&a_(e.styles.variables)};async function nO(){await Le.connect();let e=Le.getHostContext();e?.theme&&o_(e.theme),e?.styles?.variables&&a_(e.styles.variables);let t=Le.getHostCapabilities();K.canMessage=!!t?.message,await An(),Nz(!1),rO(),setInterval(()=>{K.autoRefresh&&(document.activeElement&&document.activeElement.classList?.contains("steer-input")||An())},2500)}nO().catch(e=>{K.lastError=String(e?.message||e),We()});})();
+  var btnModels = document.getElementById("btn-models-refresh");
+  if (btnModels) btnModels.addEventListener("click", function() { loadModels(true); });
+
+  var modelSel = document.getElementById("model-select");
+  if (modelSel) modelSel.addEventListener("change", async function(ev) {
+    state.activeModel = ev.target.value;
+    try {
+      await app.callServerTool({ name: "set_model", arguments: { model: state.activeModel } });
+      await refresh();
+    } catch (e) { state.lastError = String(e && e.message || e); render(); }
+  });
+
+  root.querySelectorAll("[data-tab]").forEach(function(el) {
+    el.addEventListener("click", function() {
+      state.tab = el.getAttribute("data-tab") || "timeline";
+      render();
+    });
+  });
+
+  root.querySelectorAll("[data-select-worker]").forEach(function(el) {
+    el.addEventListener("click", function() {
+      var name = el.getAttribute("data-select-worker");
+      state.selectedWorker = state.selectedWorker === name ? "" : name;
+      render();
+    });
+  });
+
+  var btnCloseInsp = document.getElementById("btn-close-inspector");
+  if (btnCloseInsp) btnCloseInsp.addEventListener("click", function() { state.selectedWorker = ""; render(); });
+
+  root.querySelectorAll("[data-jump-seq]").forEach(function(el) {
+    el.addEventListener("click", function() {
+      var seq = Number(el.getAttribute("data-jump-seq")) || 0;
+      var target = document.getElementById("msg-" + seq);
+      if (target) {
+        target.scrollIntoView({ behavior: "smooth", block: "center" });
+        target.classList.add("flash");
+        setTimeout(function() { target.classList.remove("flash"); }, 1400);
+      }
+    });
+  });
+
+  root.querySelectorAll("[data-insert-mention]").forEach(function(el) {
+    el.addEventListener("click", function() {
+      var inp = document.getElementById("composer-input");
+      var m = el.getAttribute("data-insert-mention") || "";
+      if (inp) {
+        inp.value = (inp.value ? inp.value.trimEnd() + " " : "") + m;
+        state.composerText = inp.value;
+        inp.focus();
+      }
+    });
+  });
+
+  var compInput = document.getElementById("composer-input");
+  if (compInput) compInput.addEventListener("input", function(ev) { state.composerText = ev.target.value; });
+
+  var compForm = document.getElementById("composer-form");
+  if (compForm && board) compForm.addEventListener("submit", async function(ev) {
+    ev.preventDefault();
+    var msg = (state.composerText || "").trim();
+    if (!msg || state.posting) return;
+    state.posting = true;
+    render();
+    try {
+      await app.callServerTool({ name: "panel_post", arguments: { board_id: board.board_id, message: msg, from: "user" } });
+      state.composerText = "";
+      state.lastError = null;
+    } catch (e) {
+      state.lastError = String(e && e.message || e);
+    } finally {
+      state.posting = false;
+      await refresh();
+    }
+  });
+
+  root.querySelectorAll("[data-steer-form]").forEach(function(form) {
+    form.addEventListener("submit", async function(ev) {
+      ev.preventDefault();
+      var jid = form.getAttribute("data-steer-form");
+      var inp = form.querySelector("input");
+      var instr = inp && inp.value ? inp.value.trim() : "";
+      if (!jid || !instr || state.busyIds.has(jid)) return;
+      state.busyIds.add(jid);
+      render();
+      try {
+        await app.callServerTool({ name: "task_steer", arguments: { job_id: jid, instruction: instr, mode: "background" } });
+        if (inp) inp.value = "";
+      } catch (e) { state.lastError = String(e && e.message || e); }
+      finally { state.busyIds.delete(jid); await refresh(); }
+    });
+  });
+
+  root.querySelectorAll("[data-cancel]").forEach(function(btn) {
+    btn.addEventListener("click", async function() {
+      var jid = btn.getAttribute("data-cancel");
+      if (!jid || state.busyIds.has(jid)) return;
+      state.busyIds.add(jid);
+      render();
+      try { await app.callServerTool({ name: "task_cancel", arguments: { job_id: jid } }); }
+      catch (e) { state.lastError = String(e && e.message || e); }
+      finally { state.busyIds.delete(jid); await refresh(); }
+    });
+  });
+
+  root.querySelectorAll("[data-send-worker]").forEach(function(btn) {
+    btn.addEventListener("click", async function() {
+      var name = btn.getAttribute("data-send-worker");
+      var w = workers.find(function(x) { return x.name === name; });
+      if (!w || !state.canMessage) return;
+      var txt = [
+        "Warband worker @" + w.name + " (" + w.status + ", model=" + w.model + "):",
+        w.git_summary && w.git_summary.status ? "Git status:\n" + w.git_summary.status : "",
+        w.error ? "Error: " + w.error : "",
+        w.output ? "Output tail:\n" + w.output.slice(-600) : "",
+      ].filter(Boolean).join("\n\n");
+      try { await app.sendMessage({ role: "user", content: [{ type: "text", text: txt }] }); }
+      catch (e) { state.lastError = String(e && e.message || e); render(); }
+    });
+  });
+
+  root.querySelectorAll("[data-output-details]").forEach(function(el) {
+    el.addEventListener("toggle", function() {
+      var jid = el.getAttribute("data-output-details");
+      if (!jid) return;
+      if (el.open) { state.expandedOutputs.add(jid); state.collapsedOutputs.delete(jid); }
+      else { state.expandedOutputs.delete(jid); state.collapsedOutputs.add(jid); }
+    });
+  });
+
+  root.querySelectorAll("[data-open-file]").forEach(function(el) {
+    el.addEventListener("click", async function() {
+      var uri = el.getAttribute("data-open-file");
+      if (uri) {
+        try { await app.request({ method: "com.google.antigravity/toggle-aux-pane", params: { tabType: "fileView", uri: uri } }); }
+        catch {}
+      }
+    });
+  });
+}
+
+async function checkUpdate() {
+  try {
+    var res = await app.callServerTool({ name: "check_update", arguments: {} });
+    var data = parseResult(res);
+    if (data && data.has_update) { state.updateInfo = data; render(); }
+  } catch {}
+}
+
+async function loadModels(force) {
+  state.modelsLoading = true;
+  render();
+  try {
+    var res = await app.callServerTool({ name: "list_models", arguments: { refresh: !!force } });
+    var data = parseResult(res);
+    if (data && data.ok) {
+      state.models = Array.isArray(data.models) ? data.models : [];
+      state.activeModel = data.active_model || "";
+    }
+  } catch {}
+  finally { state.modelsLoading = false; render(); }
+}
+
+async function refresh() {
+  try {
+    var args = { output_chars: 1600 };
+    if (state.boundBoardId) args.board_id = state.boundBoardId;
+    var res = await app.callServerTool({ name: "panel_snapshot", arguments: args });
+    var data = parseResult(res);
+    if (data) {
+      state.snapshot = data;
+      if (!state.boundBoardId && data.active_board_id) state.boundBoardId = data.active_board_id;
+      var dm = data.bridge && data.bridge.default_model;
+      state.activeModel = dm && dm !== "opencode-default" ? dm : "";
+      state.lastError = null;
+      render();
+    }
+  } catch (e) {
+    state.lastError = String(e && e.message || e);
+    render();
+  }
+}
+
+app.ontoolinput = function(ev) {
+  var bid = ev && ev.arguments && ev.arguments.board_id;
+  if (bid) {
+    state.boundBoardId = String(bid);
+    state.selectedWorker = "";
+  }
+};
+
+app.ontoolresult = function(res) {
+  var data = parseResult(res);
+  // Only snapshots (panel_snapshot / board read payloads) carry a board or a
+  // board list; unrelated tool results must never blank the panel.
+  if (data && (data.board !== undefined || Array.isArray(data.boards))) {
+    state.snapshot = data;
+    if (data.active_board_id) state.boundBoardId = data.active_board_id;
+    render();
+  }
+};
+
+app.onhostcontextchanged = function(ctx) {
+  if (ctx && ctx.theme) o_(ctx.theme);
+  if (ctx && ctx.styles && ctx.styles.variables) a_(ctx.styles.variables);
+};
+
+async function boot() {
+  await app.connect();
+  var ctx = app.getHostContext();
+  if (ctx && ctx.theme) o_(ctx.theme);
+  if (ctx && ctx.styles && ctx.styles.variables) a_(ctx.styles.variables);
+  var caps = app.getHostCapabilities();
+  state.canMessage = !!(caps && caps.message);
+  await refresh();
+  loadModels(false);
+  checkUpdate();
+  setInterval(function() {
+    if (!state.autoRefresh) return;
+    var active = document.activeElement;
+    if (active && (active.classList && active.classList.contains("steer-input"))) return;
+    refresh();
+  }, 2500);
+}
+
+boot().catch(function(e) {
+  state.lastError = String(e && e.message || e);
+  render();
+});
+})();
 /*! Bundled license information:
 
 @modelcontextprotocol/client/dist/src-CeKsbNLO.mjs:

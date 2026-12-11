@@ -22,6 +22,15 @@
         },
         "task_cancel": {
           "eager": true
+        },
+        "board_create": {
+          "eager": true
+        },
+        "board_post": {
+          "eager": true
+        },
+        "board_read": {
+          "eager": true
         }
       }
     }
