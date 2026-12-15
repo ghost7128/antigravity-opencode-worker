@@ -4,7 +4,7 @@
 
 A zero-dependency [Antigravity](https://antigravity.dev) plugin that lets Antigravity act as an **architect / orchestrator** and delegate coding tasks, refactors, and test runs to your own **OpenCode CLI** workers (local, Docker, WSL, or remote `--attach`) — complete with a shared collaboration board, peer-to-peer `@mention` handoffs, a bridge-managed stall monitor, and the live **OpenCode Warband** side-pane dashboard. `/warband` launches a whole team; plain `delegate_task` still works exactly as before.
 
-**Version:** `v0.9.0`
+**Version:** `v0.9.1`
 
 ## Install It With One Sentence
 
@@ -16,7 +16,7 @@ That's the whole install. The agent clones the plugin, probes your `node` + `ope
 
 ## Features
 
-- **Zero runtime dependencies**: Pure Node.js (`>= 18`) MCP stdio server (`server/agy-opencode-bridge.mjs`, `v0.9.0`) + self-contained single-file MCP App (`server/panel.html`).
+- **Zero runtime dependencies**: Pure Node.js (`>= 18`) MCP stdio server (`server/agy-opencode-bridge.mjs`, `v0.9.1`) + self-contained single-file MCP App (`server/panel.html`).
 - **Shared collaboration board**: `board_create` opens a persistent `board.jsonl` under the bridge log dir; `board_post` / `board_read` / `board_close` manage the transcript, and the transcript is persisted to disk across bridge restarts.
 - **Peer-to-peer `@mention` auto-wakeup**: Mentioning `@<worker>` wakes that worker immediately by resuming its OpenCode `session_id`; mentions that land while it is `working` are queued and replayed the moment its turn ends. `#seq` references, `[done]` completion tags, `@all` fan-out, and a `max_hops` loop guard keep handoffs bounded.
 - **Bridge-managed silent-threshold stall monitor**: If the board goes quiet for `monitor_idle_sec` (default `180`) while work is unfinished, the bridge wakes a dedicated `monitor` worker (optionally on a cheap `monitor_model`) to identify the stalled role and post one actionable nudge — or `[no-action]` when everything is healthy.
@@ -143,7 +143,7 @@ opencode-worker/
 │   └── warband-update/
 │       └── SKILL.md                    # /warband-update safe plugin updater
 └── server/
-    ├── agy-opencode-bridge.mjs         # Zero-dependency MCP bridge + board CLI (v0.9.0)
+    ├── agy-opencode-bridge.mjs         # Zero-dependency MCP bridge + board CLI (v0.9.1)
     ├── board-store.mjs                 # board.jsonl persistence, mentions, refs, wakeups
     ├── panel.html                      # Self-contained OpenCode Warband side-pane UI
     ├── selftest.mjs                    # End-to-end smoke test
@@ -199,7 +199,7 @@ MIT
 
 **OpenCode Warband（`opencode-worker`）** 是一个零运行时依赖的 Antigravity 插件：让 Antigravity 专注当**架构师 / 编排者**，把多文件编码、重构和跑测试外包给你自己的 **OpenCode CLI**（支持本机、Docker 容器、WSL 与跨容器 `--attach`）。v0.9.0 带来**共享协作看板**、**成员之间 `@mention` 自动唤醒**、**桥接层托管的静默停滞监控**，以及全新的 **OpenCode Warband** 侧边栏看板。`/warband` 可以拉起一整支队伍；原来的单发 `delegate_task` 用法完全不变。
 
-**版本：**`v0.9.0`
+**版本：**`v0.9.1`
 
 ### 用这句话喊你的 Agent 安装这个插件
 
@@ -211,7 +211,7 @@ MIT
 
 ### 核心特性
 
-- **零运行时依赖**：纯 Node.js（`>= 18`）MCP stdio 服务（`server/agy-opencode-bridge.mjs`，`v0.9.0`）+ 单文件自包含 MCP App（`server/panel.html`）。
+- **零运行时依赖**：纯 Node.js（`>= 18`）MCP stdio 服务（`server/agy-opencode-bridge.mjs`，`v0.9.1`）+ 单文件自包含 MCP App（`server/panel.html`）。
 - **共享协作看板**：`board_create` 在桥接日志目录下建立持久化 `board.jsonl`；`board_post` / `board_read` / `board_close` 管理消息流；消息记录持久化到磁盘，桥接重启后仍可读取。
 - **成员间 `@mention` 自动唤醒**：`@<worker>` 会立即复用该 worker 的 OpenCode `session_id` 唤醒它；若它正在 `working`，消息进入队列，当前回合结束后立刻续跑。`#seq` 引用、`[done]` 完成标记、`@all` 广播与 `max_hops` 循环保护共同约束交接范围。
 - **桥接层静默停滞监控**：看板在仍有未完成工作时静默超过 `monitor_idle_sec`（默认 `180` 秒），桥接会唤醒专用 `monitor` worker（可用便宜的 `monitor_model`），定位卡住的角色并发一条可执行提醒；一切正常则回 `[no-action]`，不发消息。
@@ -341,7 +341,7 @@ opencode-worker/
 │   └── warband-update/
 │       └── SKILL.md                    # /warband-update 安全更新技能
 └── server/
-    ├── agy-opencode-bridge.mjs         # 零依赖 MCP 桥接 + 看板 CLI（v0.9.0）
+    ├── agy-opencode-bridge.mjs         # 零依赖 MCP 桥接 + 看板 CLI（v0.9.1）
     ├── board-store.mjs                 # board.jsonl 持久化、提及/引用解析、唤醒信号
     ├── panel.html                      # 自包含 OpenCode Warband 侧边栏 UI
     ├── selftest.mjs                    # 端到端冒烟测试

@@ -37,7 +37,7 @@ import {
   formatBoardTranscript,
 } from './board-store.mjs';
 
-const VERSION = '0.9.0';
+const VERSION = '0.9.1';
 const GITHUB_REPO = 'ghost7128/antigravity-opencode-worker';
 const SCRIPT_PATH = fileURLToPath(import.meta.url);
 const PANEL_URI = 'ui://opencode-worker/panel.html';
