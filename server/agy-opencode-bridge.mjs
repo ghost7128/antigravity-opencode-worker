@@ -37,7 +37,7 @@ import {
   formatBoardTranscript,
 } from './board-store.mjs';
 
-const VERSION = '0.9.1';
+const VERSION = '0.9.2';
 const GITHUB_REPO = 'ghost7128/antigravity-opencode-worker';
 const SCRIPT_PATH = fileURLToPath(import.meta.url);
 const PANEL_URI = 'ui://opencode-worker/panel.html';
@@ -373,7 +373,7 @@ function nonMonitorWorkers(meta) {
 
 function checkAllWorkersDone(meta) {
   const list = nonMonitorWorkers(meta);
-  return list.length > 0 && list.every((w) => w.status === 'done');
+  return list.length > 0 && list.every((w) => w.status === 'done' || w.status === 'retired');
 }
 
 function stopBoardTimers(st) {
@@ -424,25 +424,29 @@ function ensureBoardWatcher(boardId) {
 }
 
 function buildWorkerProtocolPrefix(meta, workerName) {
-  const teammates = Object.keys(meta.workers || {})
-    .filter((n) => n !== workerName && n !== 'monitor')
-    .map((n) => `@${n}`);
+  const teammates = Object.values(meta.workers || {})
+    .filter((w) => w.name !== workerName && w.name !== 'monitor' && w.status !== 'retired')
+    .map((w) => `@${w.name}`);
+  const retired = Object.values(meta.workers || {})
+    .filter((w) => w.name !== workerName && w.name !== 'monitor' && w.status === 'retired')
+    .map((w) => `@${w.name}`);
   const remoteScript = mapHostToRemotePath(SCRIPT_PATH);
   return [
     `[WARBAND SHARED BOARD PROTOCOL]`,
     `Board: ${meta.board_id} (${meta.title})`,
     `Your roster name: @${workerName}`,
     teammates.length ? `Teammates: ${teammates.join(', ')}` : `Teammates: (none yet)`,
+    retired.length ? `Retired (do not @mention): ${retired.join(', ')}` : null,
     `Coordinator: @coordinator`,
     `Read board: node "${remoteScript}" board read`,
     `Post to board: node "${remoteScript}" board post "<message>"`,
     `Rules:`,
     `- Reference prior posts with #seq (e.g. #2).`,
-    `- Mention @<teammate> to hand off directly (the bridge wakes them automatically) or @coordinator to report/escalate.`,
+    `- Only @mention a teammate when they need to take action (the bridge wakes them automatically); for [done] summaries, @coordinator only and do not @mention retired teammates.`,
     `- Include [done] when your assigned scope is completely finished and verified.`,
     `- Even if you do not run the CLI command, ending your reply with @mention or [done] will be auto-posted by the bridge.`,
     `[END PROTOCOL]`,
-  ].join('\n');
+  ].filter(Boolean).join('\n');
 }
 
 function boardWorkerEnv(baseEnv, boardId, workerName) {
@@ -478,7 +482,7 @@ async function wakeWorker(boardId, workerName) {
   const st = getBoardState(boardId);
   if (!st || st.meta.status !== 'active') return null;
   const worker = st.meta.workers?.[workerName];
-  if (!worker || worker.status === 'working') return null;
+  if (!worker || worker.status === 'working' || worker.status === 'retired') return null;
   if (!Array.isArray(worker.pending_queue) || worker.pending_queue.length === 0) return null;
 
   // Resolve the worker environment BEFORE mutating any worker/board state so a
@@ -737,6 +741,10 @@ function processNewBoardMessages(boardId, opts = {}) {
       st.meta.monitor.checks = 0;
     }
 
+    if (msg.from === 'coordinator' || msg.from === 'user') {
+      st.meta.max_hops_notified = false;
+    }
+
     const sender = st.meta.workers?.[msg.from];
     if (sender) {
       sender.last_seq = msg.seq;
@@ -775,23 +783,26 @@ function processNewBoardMessages(boardId, opts = {}) {
       }
 
       const targetWorker = st.meta.workers?.[target];
-      if (!targetWorker) continue;
+      if (!targetWorker || targetWorker.status === 'retired') continue;
 
       const isPeerHandoff = msg.from !== 'coordinator' && msg.from !== 'user';
-      if (isPeerHandoff && (st.meta.total_hops || 0) >= (st.meta.max_hops || 6)) {
-        const warn = appendBoardMessage(LOG_DIR, boardId, {
-          from: 'system',
-          kind: 'system',
-          text: `@coordinator max_hops (${st.meta.max_hops}) reached; paused auto-handoff to @${target} from #${msg.seq}.`,
-        });
-        st.processedSeq = Math.max(st.processedSeq, warn.seq);
-        writeWakeupSignal(LOG_DIR, boardId, {
-          seq: warn.seq,
-          reason: 'max_hops_reached',
-          from: 'system',
-          message: warn.text,
-          all_done: false,
-        });
+      if (isPeerHandoff && (st.meta.total_hops || 0) >= (st.meta.max_hops || 12)) {
+        if (!st.meta.max_hops_notified) {
+          st.meta.max_hops_notified = true;
+          const warn = appendBoardMessage(LOG_DIR, boardId, {
+            from: 'system',
+            kind: 'system',
+            text: `@coordinator max_hops (${st.meta.max_hops}) reached; paused further peer auto-handoffs (first blocked: @${target} from #${msg.seq}).`,
+          });
+          st.processedSeq = Math.max(st.processedSeq, warn.seq);
+          writeWakeupSignal(LOG_DIR, boardId, {
+            seq: warn.seq,
+            reason: 'max_hops_reached',
+            from: 'system',
+            message: warn.text,
+            all_done: false,
+          });
+        }
         continue;
       }
 
@@ -883,22 +894,28 @@ function onBoardJobFinished(job) {
     return;
   }
 
-  if (job.state === 'error') {
-    worker.status = 'error';
-  } else if (job.state === 'cancelled') {
-    worker.status = 'waiting';
-  } else if (finishedWithDone) {
-    worker.status = 'done';
+  if (worker.status === 'retired') {
+    worker.pending_queue = [];
+    worker.posted_done = false;
+    saveBoardMeta(LOG_DIR, st.meta);
   } else {
-    worker.status = 'waiting';
-  }
-  worker.posted_done = false;
-  saveBoardMeta(LOG_DIR, st.meta);
+    if (job.state === 'error') {
+      worker.status = 'error';
+    } else if (job.state === 'cancelled') {
+      worker.status = 'waiting';
+    } else if (finishedWithDone) {
+      worker.status = 'done';
+    } else {
+      worker.status = 'waiting';
+    }
+    worker.posted_done = false;
+    saveBoardMeta(LOG_DIR, st.meta);
 
-  // If messages arrived while this worker was working, wake it immediately.
-  if (st.meta.status === 'active' && worker.status !== 'error' && worker.pending_queue?.length > 0) {
-    wakeWorker(boardId, workerName).catch(() => {});
-    return;
+    // If messages arrived while this worker was working, wake it immediately.
+    if (st.meta.status === 'active' && worker.status !== 'error' && worker.pending_queue?.length > 0) {
+      wakeWorker(boardId, workerName).catch(() => {});
+      return;
+    }
   }
 
   // If all non-monitor workers are done, stop monitor and wake coordinator.
@@ -1440,7 +1457,7 @@ const TOOLS = [
         goal: { type: 'string', description: 'Overall goal and acceptance criteria for the team.' },
         cwd: { type: 'string', description: 'Absolute path of the workspace repository.' },
         board_id: { type: 'string', description: 'Optional custom board_id (auto-generated if omitted).' },
-        max_hops: { type: 'integer', description: 'Max peer-to-peer auto-wakeup hops before pausing and waking @coordinator (default 6).' },
+        max_hops: { type: 'integer', description: 'Max peer-to-peer auto-wakeup hops before pausing and waking @coordinator (default 12).' },
         monitor_enabled: { type: 'boolean', description: 'Enable bridge-managed silent-threshold stall monitor worker (default true).' },
         monitor_model: { type: 'string', description: 'Fast/cheap model for the monitor worker (e.g. provider/model). Defaults to active bridge model.' },
         monitor_idle_sec: { type: 'integer', description: 'Seconds of board silence before monitor runs a stall check (default 180).' },
@@ -1486,6 +1503,20 @@ const TOOLS = [
         status: { type: 'string', enum: ['done', 'cancelled'], description: 'Final board status (default "done").' },
         summary: { type: 'string', description: 'Optional closing summary posted to the board.' },
       },
+    },
+  },
+  {
+    name: 'board_retire',
+    description: 'Retire (or unretire) a worker on a Warband board so @mentions to it no longer wake it, count toward max_hops, or trigger max_hops alerts.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        board_id: { type: 'string', description: 'Target board_id (defaults to the active board).' },
+        worker_name: { type: 'string', description: 'Roster name of the worker to retire or unretire.' },
+        retire: { type: 'boolean', description: 'True to retire (default), false to unretire back to waiting.' },
+        reason: { type: 'string', description: 'Optional short reason posted to the board.' },
+      },
+      required: ['worker_name'],
     },
   },
   {
@@ -2026,6 +2057,51 @@ async function callTool(name, args = {}) {
       saveBoardMeta(LOG_DIR, st.meta);
       return { ok: true, board_id: boardId, status };
     }
+    case 'board_retire': {
+      const boardId = String(args.board_id || activeBoardId || '').trim();
+      if (!boardId) throw new Error('board_id is required (no active board)');
+      const st = getBoardState(boardId);
+      if (!st) throw new Error(`unknown board: ${boardId}`);
+      if (st.meta.status !== 'active') {
+        throw new Error(`board is not active: ${boardId} (status=${st.meta.status})`);
+      }
+      const workerName = String(args.worker_name || '').trim();
+      if (!workerName) throw new Error('worker_name is required');
+      const worker = st.meta.workers?.[workerName];
+      if (!worker) throw new Error(`unknown worker on board ${boardId}: ${workerName}`);
+
+      const shouldRetire = args.retire !== false;
+      if (shouldRetire) {
+        worker.status = 'retired';
+        worker.pending_queue = [];
+        const reason = args.reason ? `: ${String(args.reason).trim()}` : '.';
+        const msg = appendBoardMessage(LOG_DIR, boardId, {
+          from: 'system',
+          kind: 'system',
+          text: `Retired @${workerName}${reason}`,
+        });
+        st.processedSeq = Math.max(st.processedSeq, msg.seq);
+        st.meta.processed_seq = st.processedSeq;
+        saveBoardMeta(LOG_DIR, st.meta);
+
+        if (checkAllWorkersDone(st.meta)) {
+          if (st.meta.monitor) st.meta.monitor.state = 'stopped';
+          saveBoardMeta(LOG_DIR, st.meta);
+          stopBoardTimers(st);
+          writeWakeupSignal(LOG_DIR, boardId, {
+            seq: msg.seq,
+            reason: 'all_done',
+            from: 'system',
+            message: `All ${nonMonitorWorkers(st.meta).length} worker(s) completed or retired.`,
+            all_done: true,
+          });
+        }
+      } else {
+        if (worker.status === 'retired') worker.status = 'waiting';
+        saveBoardMeta(LOG_DIR, st.meta);
+      }
+      return { ok: true, board_id: boardId, worker_name: workerName, status: worker.status };
+    }
     case 'open_panel': {
       const requested = args.board_id ? String(args.board_id).trim() : null;
       if (requested && getBoardState(requested)) {
@@ -2260,6 +2336,33 @@ function runWaitBoardCli(boardId, sinceSeq, timeoutSec, pollMs) {
         }, 0);
         return;
       }
+    }
+    if (meta && meta.status === 'active' && meta.max_hops_notified) {
+      const messages = readBoardMessages(LOG_DIR, boardId, { sinceSeq: baseSeq, limit: 50 });
+      finishWith({
+        ok: true,
+        board_id: boardId,
+        reason: 'max_hops_reached',
+        wakeup: wakeup || {
+          board_id: boardId,
+          seq: getLastSeq(LOG_DIR, boardId),
+          reason: 'max_hops_reached',
+          from: 'system',
+          message: `@coordinator max_hops (${meta.max_hops || 12}) reached; paused further peer auto-handoffs.`,
+          all_done: false,
+        },
+        status: meta.status,
+        workers: Object.values(meta?.workers || {}).map((w) => ({
+          name: w.name,
+          role: w.role,
+          status: w.status,
+          model: w.model,
+          worktree: w.worktree,
+          current_job_id: w.current_job_id,
+        })),
+        messages,
+      }, 0);
+      return;
     }
     if (meta && (meta.status !== 'active' || checkAllWorkersDone(meta))) {
       const messages = readBoardMessages(LOG_DIR, boardId, { sinceSeq: baseSeq, limit: 50 });

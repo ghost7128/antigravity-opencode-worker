@@ -347,7 +347,57 @@ try {
   );
   assert.deepEqual(strayHandoffs, [], `max_hops guard did not stop handoffs: ${JSON.stringify(strayHandoffs)}`);
   assert.equal(b3After.total_hops, 2, 'hop counter must stop at max_hops');
-  console.log('PASS  max_hops loop guard (stops further handoffs)');
+  const maxHopAlerts = b3After.messages.filter((m) => m.from === 'system' && m.text.includes('max_hops'));
+  assert.equal(maxHopAlerts.length, 1, 'max_hops alert must be emitted once without spamming');
+  // Late wait --board must still wake immediately when board is paused on max_hops_notified
+  const lateWaitOut = execFileSync(process.execPath, [BRIDGE_SCRIPT, 'wait', '--board', b3.board_id, '--timeout', '3'], {
+    encoding: 'utf8',
+    env: { ...process.env, AGY_BRIDGE_LOG_DIR: LOG_DIR },
+  });
+  const lateWaitJson = JSON.parse(lateWaitOut);
+  assert.equal(lateWaitJson.reason, 'max_hops_reached', 'wait --board must wake on paused max_hops_notified state');
+  console.log('PASS  max_hops loop guard (stops further handoffs, deduped, wakes wait)');
+
+  // 7b. Default max_hops=12 & board_retire skips routing/hops/max_hops alerts
+  const bRet = await call('board_create', {
+    title: 'Retire Guard Test',
+    cwd: process.cwd(),
+    monitor_enabled: false,
+  });
+  assert.equal(bRet.max_hops, 12, 'default max_hops must be 12');
+  await call('delegate_task', {
+    board_id: bRet.board_id,
+    worker_name: 'retiree',
+    cwd: process.cwd(),
+    prompt: 'SCENARIO_HANDOFF_VERIFIER_INIT',
+    mode: 'sync',
+  });
+  const retRes = await call('board_retire', {
+    board_id: bRet.board_id,
+    worker_name: 'retiree',
+    reason: 'Scope verified',
+  });
+  assert.equal(retRes.status, 'retired');
+  // Even if someone @mentions @retiree on b3 (where max_hops is already reached) or bRet, it must not wake or alert
+  await call('board_retire', {
+    board_id: b3.board_id,
+    worker_name: 'loopb',
+    reason: 'Done with loopb',
+  });
+  await call('board_post', {
+    board_id: b3.board_id,
+    from: 'loopa',
+    message: 'Summary mentioning @loopb after retire',
+  });
+  await new Promise((r) => setTimeout(r, 500));
+  const b3AfterRetire = await call('board_read', { board_id: b3.board_id });
+  assert.equal(
+    b3AfterRetire.messages.filter((m) => m.from === 'system' && m.text.includes('max_hops')).length,
+    1,
+    'mentioning a retired worker must not trigger max_hops alert',
+  );
+  assert.equal(b3AfterRetire.total_hops, 2, 'mentioning a retired worker must not increment total_hops');
+  console.log('PASS  default max_hops=12 & board_retire skips routing/hops/alerts');
 
   // 8. Silent-threshold monitor trigger
   const b4 = await call('board_create', {

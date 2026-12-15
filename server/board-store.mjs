@@ -195,8 +195,9 @@ export function createBoard(logDir, opts = {}) {
     created_at: nowIso,
     updated_at: nowIso,
     last_activity_at: now,
-    max_hops: typeof opts.maxHops === 'number' && opts.maxHops >= 1 ? Math.floor(opts.maxHops) : 6,
+    max_hops: typeof opts.maxHops === 'number' && opts.maxHops >= 1 ? Math.floor(opts.maxHops) : 12,
     total_hops: 0,
+    max_hops_notified: false,
     // Highest board seq already routed by the bridge; survives restarts so a
     // restarted bridge can replay only messages it has not seen yet.
     processed_seq: 0,

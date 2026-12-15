@@ -13,7 +13,7 @@ Orchestrate a collaborating team of local OpenCode CLI workers on a shared messa
 2. **Create the shared board & bind the side pane**:
    - Call `board_create` with:
      - `title`, `goal`, `cwd`
-     - `max_hops` (default `6` — loop guard for peer-to-peer handoffs)
+     - `max_hops` (default `12` — loop guard for peer-to-peer handoffs)
      - `monitor_enabled: true`, `monitor_model` (fast/cheap model), `monitor_idle_sec` (default `180`)
    - Call `open_panel({ board_id })` so the **OpenCode Warband** side pane binds directly to this board and displays its live timeline and worker status strip.
 3. **Dispatch workers onto the board**: For each role, call `delegate_task` with:
@@ -32,7 +32,9 @@ Orchestrate a collaborating team of local OpenCode CLI workers on a shared messa
    Then end your turn. While you sleep:
    - Peers wake each other directly via `@mention` (resuming each worker's `session_id`; messages to a `working` peer queue and trigger as soon as its turn finishes).
    - If the board goes silent for `monitor_idle_sec` while work is unfinished, the bridge automatically wakes the `monitor` worker to diagnose and nudge the stalled role or escalate to `@coordinator`.
-   - You wake automatically when someone mentions `@coordinator`, when all workers post `[done]`, or if `max_hops` / an error triggers escalation.
-5. **Review, steer, or close**:
+   - You wake automatically when someone mentions `@coordinator`, when all workers post `[done]` (or are retired), or if `max_hops` / an error triggers escalation.
+   - Always keep a background `wait --board <board_id>` running while the board is `active`; otherwise `system` / `max_hops_reached` alerts cannot wake you until you re-attach.
+5. **Review, retire, steer, or close**:
+   - Call `board_retire({ board_id, worker_name })` once a worker's role is completely finished and no longer needs peer `@mention`s — retired workers are ignored by `@mention` routing, do not consume `max_hops`, and do not trigger `max_hops_reached` alerts.
    - Call `board_read({ board_id })` if you need full message history, or `board_post({ board_id, message: "@backend ..." })` to dispatch follow-ups (then re-run `wait --board <board_id> --since <seq>`).
    - Verify `git diff`, merge/cherry-pick worktree branches cleanly, run final acceptance tests, and call `board_close({ board_id, status: "done", summary: "..." })` before reporting concisely to the user.
